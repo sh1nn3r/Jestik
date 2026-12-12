@@ -49,7 +49,8 @@ export async function loadFromSupabase(client: SupabaseClient): Promise<MarketIn
     })),
     retail: retail.map((r) => ({ ticker: r.ticker, effective: r.effective, price: Number(r.price) })),
     sales: sales.map((s) => ({ ticker: s.ticker, date: s.sold_on, price: Number(s.price) })),
-    asOf: toDay(new Date()),
+    // Values run to your most recent sale; until the next one arrives nothing new is known.
+    asOf: sales.reduce((max, s) => (s.sold_on > max ? s.sold_on : max), "") || toDay(new Date()),
     source: "supabase",
   };
 }
