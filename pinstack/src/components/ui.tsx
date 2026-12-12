@@ -2,7 +2,8 @@ import Link from "next/link";
 import { pct, tone } from "@/lib/format";
 import type { Point } from "@/lib/types";
 
-export function Pct({ value, className = "" }: { value: number; className?: string }) {
+export function Pct({ value, className = "" }: { value: number | null; className?: string }) {
+  if (value === null) return <span className={`text-zinc-500 ${className}`}>—</span>;
   return <span className={`tabular-nums ${tone(value)} ${className}`}>{pct(value)}</span>;
 }
 

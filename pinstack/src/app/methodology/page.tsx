@@ -22,12 +22,14 @@ export default function Methodology() {
         <p>
           The dashed line on each chart is the brand&apos;s retail list price, and the premium to retail compares the
           two. The dots are the sales behind the estimate. When a new sale comes in, recent history is refined, as a
-          price guide would. A model with no sales yet is shown at retail.
+          price guide would. A model with no sales yet is shown at retail; where no list price is on file
+          (many discontinued references), the chart shows sales only and the premium reads —.
         </p>
         <h2 className="text-base font-semibold text-zinc-100">Indexes</h2>
         <p>
-          Each brand index is the equal-weighted average return of its models, rebased to {INDEX_BASE.toLocaleString()}{" "}
-          on the first day every model has a value. The Pinstack Composite (PINX) averages the brand indexes equally,
+          Each brand index is chain-linked: every day it moves by the equal-weighted average daily change of the models
+          that have a value, starting at {INDEX_BASE.toLocaleString()}. A model joins its index on its first sale, so new
+          listings never cause a jump. The Pinstack Composite (PINX) averages the brand indexes equally,
           so a brand with many tracked models doesn&apos;t outweigh the rest.
         </p>
       </Card>

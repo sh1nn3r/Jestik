@@ -9,7 +9,9 @@ export default async function Home() {
   const market = await getMarket();
   const { composite } = market;
   const byMonth = [...market.models].sort((a, b) => b.quote.m1.pct - a.quote.m1.pct);
-  const premiums = [...market.models].sort((a, b) => b.quote.premiumPct - a.quote.premiumPct);
+  const premiums = market.models
+    .filter((m) => m.quote.premiumPct !== null)
+    .sort((a, b) => b.quote.premiumPct! - a.quote.premiumPct!);
 
   return (
     <div className="space-y-6">
@@ -40,7 +42,7 @@ export default async function Home() {
           <Stat label="52W Range">
             <span className="text-xs">{level(composite.quote.low52)} – {level(composite.quote.high52)}</span>
           </Stat>
-          <Card className="col-span-2 !p-4">
+          {premiums.length > 0 && <Card className="col-span-2 !p-4">
             <h2 className="text-xs uppercase tracking-wide text-zinc-500 mb-2">Highest premium to retail</h2>
             <ul className="space-y-1.5 text-sm">
               {premiums.slice(0, 5).map((m) => (
@@ -50,7 +52,7 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
-          </Card>
+          </Card>}
         </div>
       </div>
 

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/watch/[ticker]">)
   if (!view) return { title: "Watch not found" };
   return {
     title: `${view.model.ticker} · ${view.brand.name} ${view.model.name}`,
-    description: `${view.brand.name} ${view.model.reference} market value ${usd(view.quote.last)}, price history and premium to retail.`,
+    description: `${view.brand.name} ${view.model.reference} market value ${usd(view.quote.last)} and price history.`,
   };
 }
 
@@ -68,7 +68,7 @@ export default async function WatchPage({ params }: PageProps<"/watch/[ticker]">
         </Card>
         <div className="grid grid-cols-2 gap-3 content-start">
           <Stat label="Market Value">{usd(q.last)}</Stat>
-          <Stat label="Retail (MSRP)">{usd(q.retail)}</Stat>
+          <Stat label="Retail (MSRP)">{q.retail === null ? <span className="text-zinc-500">—</span> : usd(q.retail)}</Stat>
           <Stat label="Premium to Retail"><Pct value={q.premiumPct} /></Stat>
           <Stat label="1 Day"><Pct value={q.d1.pct} /></Stat>
           <Stat label="1 Month"><Pct value={q.m1.pct} /></Stat>

@@ -43,8 +43,9 @@ export function buildSampleMarket(): MarketInput {
   const days = dayRange(SAMPLE_START, SAMPLE_AS_OF);
   const n = days.length;
 
-  for (const entry of CATALOG) {
-    const p = entry.sample;
+  const entries = CATALOG.filter((c) => c.sample);
+  for (const entry of entries) {
+    const p = entry.sample!;
     const rand = rng(hash(entry.ticker));
 
     // Retail: starting list price, then a step every January 1.
@@ -83,7 +84,7 @@ export function buildSampleMarket(): MarketInput {
 
   return {
     brands: BRANDS,
-    models: CATALOG.map((c) => ({
+    models: entries.map((c) => ({
       ticker: c.ticker,
       brand: c.brand,
       reference: c.reference,

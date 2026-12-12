@@ -54,8 +54,8 @@ export interface Change {
 
 export interface Quote {
   last: number;
-  retail: number;
-  premiumPct: number; // last vs. current retail
+  retail: number | null; // null when no list price is on file
+  premiumPct: number | null; // last vs. current retail
   d1: Change;
   w1: Change;
   m1: Change;
@@ -69,7 +69,7 @@ export interface ModelView {
   model: WatchModel;
   brand: Brand;
   series: Point[]; // daily market value
-  retailSeries: Point[]; // daily retail (step)
+  retailSeries: Point[]; // daily retail (step); empty without list prices
   sales: Sale[];
   quote: Quote;
   sales90d: number;

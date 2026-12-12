@@ -25,8 +25,9 @@ import type {
  * recent sales tightly, rare ones are smoothed over a longer window.
  *   bandwidth = clamp(average days between sales, MIN_BANDWIDTH, MAX_BANDWIDTH)
  *
- * Retail list prices are the reference line and give the premium to retail.
- * A model with no sales is valued at retail. History is restated when a new
+ * Retail list prices, where on file, are the reference line and give the premium
+ * to retail. A model with no sales is valued at retail; a model with neither is
+ * left out. History is restated when a new
  * sale arrives, the same way a price guide refines past estimates.
  */
 export const MIN_BANDWIDTH_DAYS = 10;
@@ -53,13 +54,13 @@ export function bandwidthFor(sales: Sale[]): number {
 
 export function valueSeries(retailRows: RetailPrice[], sales: Sale[], start: Day, end: Day) {
   const days = dayRange(start, end);
-  const retail = retailStepSeries(retailRows, days);
+  const retail = retailRows.length ? retailStepSeries(retailRows, days) : null;
   const sorted = [...sales].filter((s) => s.date <= end).sort((a, b) => a.date.localeCompare(b.date));
   const obs = sorted.map((s) => ({ day: daysBetween(start, s.date), logPrice: Math.log(s.price) }));
   const h = bandwidthFor(sorted);
 
   const values = days.map((_, i) => {
-    if (obs.length === 0) return retail[i];
+    if (obs.length === 0) return retail?.[i] ?? 0;
     // Subtract the nearest sale's exponent so far-away days don't underflow to 0/0.
     const z = obs.map((o) => ((i - o.day) / h) ** 2 / 2);
     const zMin = Math.min(...z);
@@ -75,7 +76,7 @@ export function valueSeries(retailRows: RetailPrice[], sales: Sale[], start: Day
 
   return {
     series: days.map((time, i) => ({ time, value: Math.round(values[i]) })),
-    retailSeries: days.map((time, i) => ({ time, value: retail[i] })),
+    retailSeries: retail ? days.map((time, i) => ({ time, value: retail[i] })) : [],
   };
 }
 
@@ -93,6 +94,10 @@ function change(series: Point[], from: Day): Change {
 }
 
 export function quoteFor(series: Point[]): Omit<Quote, "retail" | "premiumPct"> {
+  if (series.length === 0) {
+    const flat = { abs: 0, pct: 0 };
+    return { last: 0, d1: flat, w1: flat, m1: flat, ytd: flat, y1: flat, high52: 0, low52: 0 };
+  }
   const lastDay = series[series.length - 1].time;
   const yearAgo = addDays(lastDay, -365);
   const window = series.filter((p) => p.time > yearAgo);
@@ -108,14 +113,32 @@ export function quoteFor(series: Point[]): Omit<Quote, "retail" | "premiumPct"> 
   };
 }
 
-function buildIndex(symbol: string, name: string, brand: Brand | null, members: ModelView[]): IndexView {
-  const len = Math.min(...members.map((m) => m.series.length));
-  // Align on the most recent `len` days so every constituent contributes on every day.
-  const aligned = members.map((m) => m.series.slice(m.series.length - len));
-  const series: Point[] = aligned[0].map((p, i) => {
-    const avgReturn = aligned.reduce((sum, s) => sum + s[i].value / s[0].value, 0) / aligned.length;
-    return { time: p.time, value: Math.round(INDEX_BASE * avgReturn * 100) / 100 };
+/**
+ * Chain-linked, equal-weighted index: each day's move is the average daily return
+ * of the constituents trading on both days, so models join when their first sale
+ * arrives without causing a jump.
+ */
+function chainIndex(members: Point[][]): Point[] {
+  if (members.length === 0) return [];
+  const start = members.map((s) => s[0].time).sort()[0];
+  const end = members.map((s) => s[s.length - 1].time).sort().at(-1)!;
+  const lookups = members.map((s) => new Map(s.map((p) => [p.time, p.value])));
+  const days = dayRange(start, end);
+  let level = INDEX_BASE;
+  return days.map((time, i) => {
+    if (i > 0) {
+      const prev = days[i - 1];
+      const returns = lookups
+        .filter((m) => m.has(prev) && m.has(time))
+        .map((m) => m.get(time)! / m.get(prev)!);
+      if (returns.length) level *= returns.reduce((a, b) => a + b, 0) / returns.length;
+    }
+    return { time, value: Math.round(level * 100) / 100 };
   });
+}
+
+function buildIndex(symbol: string, name: string, brand: Brand | null, members: ModelView[]): IndexView {
+  const series = chainIndex(members.map((m) => m.series));
   return { symbol, name, brand, series, quote: quoteFor(series), constituents: members.map((m) => m.model.ticker) };
 }
 
@@ -127,14 +150,16 @@ export function computeMarket(input: MarketInput): Market {
     .filter((m) => brandBySlug.has(m.brand))
     .flatMap((model) => {
       const retailRows = input.retail.filter((r) => r.ticker === model.ticker);
-      if (retailRows.length === 0) return [];
-      const sales = input.sales.filter((s) => s.ticker === model.ticker).sort((a, b) => a.date.localeCompare(b.date));
+      const sales = input.sales
+        .filter((s) => s.ticker === model.ticker && s.date <= input.asOf)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (retailRows.length === 0 && sales.length === 0) return [];
       // A model starts trading on its first sale; before that there is no market signal.
       const firstRetail = retailRows.map((r) => r.effective).sort()[0];
-      const start = sales.length && sales[0].date > firstRetail ? sales[0].date : firstRetail;
+      const start = sales.length ? sales[0].date : firstRetail;
       const { series, retailSeries } = valueSeries(retailRows, sales, start, input.asOf);
       const base = quoteFor(series);
-      const retail = retailSeries[retailSeries.length - 1].value;
+      const retail = retailSeries.length ? retailSeries[retailSeries.length - 1].value : null;
       const since90 = addDays(input.asOf, -90);
       return [
         {
@@ -143,7 +168,7 @@ export function computeMarket(input: MarketInput): Market {
           series,
           retailSeries,
           sales,
-          quote: { ...base, retail, premiumPct: (base.last / retail - 1) * 100 },
+          quote: { ...base, retail, premiumPct: retail ? (base.last / retail - 1) * 100 : null },
           sales90d: sales.filter((s) => s.date > since90).length,
         },
       ];
@@ -157,15 +182,7 @@ export function computeMarket(input: MarketInput): Market {
     .filter((x): x is IndexView => x !== null);
 
   // Composite: equal weight per brand index, so one brand with many models can't dominate.
-  const len = Math.min(...indexes.map((ix) => ix.series.length));
-  const compSeries: Point[] = indexes[0].series.slice(-len).map((p, i) => {
-    const avg =
-      indexes.reduce((sum, ix) => {
-        const s = ix.series.slice(-len);
-        return sum + s[i].value / s[0].value;
-      }, 0) / indexes.length;
-    return { time: p.time, value: Math.round(INDEX_BASE * avg * 100) / 100 };
-  });
+  const compSeries = chainIndex(indexes.map((ix) => ix.series));
   const composite: IndexView = {
     symbol: "PINX",
     name: "Pinstack Composite",
