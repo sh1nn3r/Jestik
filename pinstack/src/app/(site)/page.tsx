@@ -51,7 +51,7 @@ export default async function Home() {
           </div>
           <div className="relative h-72 sm:h-96 md:h-[460px]">
             <Image src={img("hero-5712-cutout.png")} alt="Patek Philippe Nautilus 5712" fill priority sizes="(min-width:768px) 45vw, 100vw" className="object-contain object-bottom md:object-right-bottom" />
-            <Link href="/market" className="absolute bottom-6 left-0 rounded-xl bg-white/10 px-4 py-3 backdrop-blur hover:bg-white/15 md:left-auto md:right-0 md:top-16 md:bottom-auto">
+            <Link href="/market" className="absolute bottom-6 left-0 rounded-xl bg-white/10 px-4 py-3 backdrop-blur hover:bg-white/15">
               <p className="text-[11px] uppercase tracking-wider text-white/60">{ix.name}</p>
               <p className="mt-0.5 flex items-baseline gap-2"><span className="text-2xl font-medium tabular-nums">{ix.quote.last.toFixed(1)}</span><span className={`text-xs ${ix.quote.y1.pct >= 0 ? "text-emerald-300" : "text-red-300"}`}>{ix.quote.y1.pct >= 0 ? "▲" : "▼"} {Math.abs(ix.quote.y1.pct).toFixed(1)}% 1y</span></p>
             </Link>
