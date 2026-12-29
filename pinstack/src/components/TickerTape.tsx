@@ -7,12 +7,12 @@ export default async function TickerTape() {
   const market = await getMarket();
   const items = [
     ...[market.composite, ...market.indexes].map((ix) => ({
-      href: ix.brand ? `/brands/${ix.brand.slug}` : "/",
+      href: ix.brand ? `/app/brands/${ix.brand.slug}` : "/app",
       sym: ix.symbol,
       val: ix.quote.last.toFixed(2),
       chg: ix.quote.d1.pct,
     })),
-    ...market.models.map((m) => ({ href: `/watch/${m.model.ticker}`, sym: m.model.ticker, val: usd(m.quote.last), chg: m.quote.d1.pct })),
+    ...market.models.map((m) => ({ href: `/app/watch/${m.model.ticker}`, sym: m.model.ticker, val: usd(m.quote.last), chg: m.quote.d1.pct })),
   ];
   const row = items.map((it, i) => (
     <Link key={i} href={it.href} className="flex items-center gap-2 px-4 whitespace-nowrap hover:bg-zinc-900">

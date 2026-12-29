@@ -47,7 +47,7 @@ export default async function Home() {
             <ul className="space-y-1.5 text-sm">
               {premiums.slice(0, 5).map((m) => (
                 <li key={m.model.ticker} className="flex justify-between gap-2">
-                  <Link href={`/watch/${m.model.ticker}`} className="truncate hover:underline">{m.model.name}</Link>
+                  <Link href={`/app/watch/${m.model.ticker}`} className="truncate hover:underline">{m.model.name}</Link>
                   <Pct value={m.quote.premiumPct} />
                 </li>
               ))}
@@ -62,7 +62,7 @@ export default async function Home() {
           {market.indexes.map((ix) => (
             <Link
               key={ix.symbol}
-              href={`/brands/${ix.brand!.slug}`}
+              href={`/app/brands/${ix.brand!.slug}`}
               className="rounded-xl border border-line bg-panel p-4 hover:border-zinc-600 transition-colors"
             >
               <div className="flex items-center justify-between">
@@ -101,7 +101,7 @@ export default async function Home() {
       <Card>
         <div className="flex items-baseline justify-between mb-3">
           <h2 className="text-sm uppercase tracking-wide text-zinc-500">All watches</h2>
-          <Link href="/watches" className="text-xs text-zinc-400 hover:text-zinc-100">View all →</Link>
+          <Link href="/app/watches" className="text-xs text-zinc-400 hover:text-zinc-100">View all →</Link>
         </div>
         <ModelTable models={[...market.models].sort((a, b) => b.quote.last - a.quote.last).slice(0, 10)} />
       </Card>
@@ -114,7 +114,7 @@ function Movers({ models }: { models: Awaited<ReturnType<typeof getMarket>>["mod
     <ul className="divide-y divide-line/60">
       {models.map((m) => (
         <li key={m.model.ticker} className="py-2 flex items-center gap-3">
-          <Link href={`/watch/${m.model.ticker}`} className="flex-1 min-w-0">
+          <Link href={`/app/watch/${m.model.ticker}`} className="flex-1 min-w-0">
             <div className="font-mono text-xs text-gold">{m.model.ticker}</div>
             <div className="text-sm truncate">{m.brand.name} {m.model.name}</div>
           </Link>

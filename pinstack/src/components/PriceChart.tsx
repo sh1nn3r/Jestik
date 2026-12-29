@@ -36,7 +36,13 @@ interface Props {
   kind: "usd" | "index";
   height?: number;
   defaultRange?: RangeKey;
+  theme?: "dark" | "light";
 }
+
+const THEMES = {
+  dark: { text: "#8b93a1", grid: "#1c2230", border: "#262d3d" },
+  light: { text: "#606a74", grid: "#eef0f3", border: "#dee2e5" },
+};
 
 function fmt(kind: Props["kind"], v: number) {
   return kind === "usd"
@@ -50,7 +56,7 @@ function shift(day: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 
-export default function PriceChart({ series, retailSeries, sales, kind, height = 380, defaultRange = "1Y" }: Props) {
+export default function PriceChart({ series, retailSeries, sales, kind, height = 380, defaultRange = "1Y", theme = "dark" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const areaRef = useRef<ISeriesApi<"Area"> | null>(null);
@@ -81,13 +87,13 @@ export default function PriceChart({ series, retailSeries, sales, kind, height =
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#8b93a1",
+        textColor: THEMES[theme].text,
         fontFamily: "ui-sans-serif, system-ui, sans-serif",
         attributionLogo: false,
       },
-      grid: { vertLines: { color: "#1c2230" }, horzLines: { color: "#1c2230" } },
-      rightPriceScale: { borderColor: "#262d3d" },
-      timeScale: { borderColor: "#262d3d", fixLeftEdge: true, fixRightEdge: true },
+      grid: { vertLines: { color: THEMES[theme].grid }, horzLines: { color: THEMES[theme].grid } },
+      rightPriceScale: { borderColor: THEMES[theme].border },
+      timeScale: { borderColor: THEMES[theme].border, fixLeftEdge: true, fixRightEdge: true },
       crosshair: { mode: CrosshairMode.Magnet },
       localization: { priceFormatter: (v: number) => fmt(kind, v) },
     });
@@ -124,7 +130,7 @@ export default function PriceChart({ series, retailSeries, sales, kind, height =
       retailRef.current = null;
       markersRef.current = null;
     };
-  }, [series, retailSeries, height, kind]);
+  }, [series, retailSeries, height, kind, theme]);
 
   useEffect(() => {
     areaRef.current?.applyOptions({

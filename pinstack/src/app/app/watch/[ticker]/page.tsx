@@ -13,7 +13,7 @@ export async function generateStaticParams() {
   return CATALOG.map((m) => ({ ticker: m.ticker }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/watch/[ticker]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/app/watch/[ticker]">): Promise<Metadata> {
   const { ticker } = await params;
   const { view } = await getModel(ticker);
   if (!view) return { title: "Watch not found" };
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/watch/[ticker]">)
   };
 }
 
-export default async function WatchPage({ params }: PageProps<"/watch/[ticker]">) {
+export default async function WatchPage({ params }: PageProps<"/app/watch/[ticker]">) {
   const { ticker } = await params;
   const { market, view } = await getModel(ticker);
   if (!view) notFound();
@@ -35,8 +35,8 @@ export default async function WatchPage({ params }: PageProps<"/watch/[ticker]">
     <div className="space-y-6">
       <Crumbs
         items={[
-          { href: "/", label: "Markets" },
-          { href: `/brands/${brand.slug}`, label: brand.name },
+          { href: "/app", label: "Markets" },
+          { href: `/app/brands/${brand.slug}`, label: brand.name },
           { label: model.ticker },
         ]}
       />
@@ -79,7 +79,7 @@ export default async function WatchPage({ params }: PageProps<"/watch/[ticker]">
           <Stat label="Last Sale">{lastSale ? lastSale.date : "—"}</Stat>
           <p className="col-span-2 text-xs text-zinc-500 leading-relaxed">
             Value is a smoothed average of sale prices around each day, weighted over a ~
-            {Math.round(bandwidthFor(view.sales))}-day window for this reference. <Link href="/methodology" className="underline hover:text-zinc-300">How it works</Link>
+            {Math.round(bandwidthFor(view.sales))}-day window for this reference. <Link href="/app/methodology" className="underline hover:text-zinc-300">How it works</Link>
           </p>
         </div>
       </div>
@@ -87,7 +87,7 @@ export default async function WatchPage({ params }: PageProps<"/watch/[ticker]">
       {peers.length > 0 && (
         <Card>
           <h2 className="text-sm uppercase tracking-wide text-zinc-500 mb-3">
-            More in the <Link href={`/brands/${brand.slug}`} className="text-zinc-300 hover:underline">{brand.symbol} index</Link>
+            More in the <Link href={`/app/brands/${brand.slug}`} className="text-zinc-300 hover:underline">{brand.symbol} index</Link>
           </h2>
           <ModelTable models={peers} showBrand={false} />
         </Card>
