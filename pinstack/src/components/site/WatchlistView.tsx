@@ -17,7 +17,7 @@ export default function WatchlistView({ items }: { items: (SearchItem & { y1: nu
     <div>
       <div className="max-w-xl"><Search items={items} placeholder="Find a watch to add…" /></div>
       {saved.length === 0 ? (
-        <div className="mt-10 rounded-3xl border border-dashed border-cc-border bg-white p-10 text-center">
+        <div className="mt-10 rounded-2xl border border-dashed border-cc-border bg-white p-10 text-center">
           <p className="font-display text-2xl">Nothing saved yet</p>
           <p className="mt-2 text-cc-muted">Tap the star on any watch to follow its price here. Saved watches stay in this browser.</p>
           <Link href="/prices" className="mt-6 inline-flex rounded-full bg-cc-primary px-6 py-3 text-sm font-medium text-white">Browse prices</Link>
@@ -25,7 +25,7 @@ export default function WatchlistView({ items }: { items: (SearchItem & { y1: nu
       ) : (
         <>
           <p className="mt-8 text-sm text-cc-muted">{saved.length} watch{saved.length === 1 ? "" : "es"} · combined value <span className="font-medium text-cc-fg">{usd(total)}</span></p>
-          <ul className="mt-4 divide-y divide-cc-border overflow-hidden rounded-3xl border border-cc-border bg-white">
+          <ul className="mt-4 divide-y divide-cc-border overflow-hidden rounded-2xl border border-cc-border bg-white">
             {saved.map((s) => (
               <li key={s.ticker} className="flex items-center gap-4 px-4 py-3 sm:px-6">
                 <Link href={`/prices/${s.ticker}`} className="flex min-w-0 flex-1 items-center gap-4 hover:text-cc-primary">

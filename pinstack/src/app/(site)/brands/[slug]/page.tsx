@@ -31,8 +31,8 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <Image src={brandBanner(slug)} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+      <section className="relative isolate overflow-hidden bg-cc-ink">
+        {brandBanner(slug) && <Image src={brandBanner(slug)!} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/20" />
         <div className="mx-auto max-w-7xl px-5 pb-12 pt-28 text-white sm:pt-40">
           <nav className="text-sm text-white/70"><Link href="/brands" className="hover:text-white">Brands</Link> / {brand.name}</nav>
@@ -55,7 +55,7 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
 
       {index && index.constituents.length > 1 && (
         <section className="mx-auto max-w-7xl px-5 pt-14">
-          <div className="rounded-3xl border border-cc-border bg-white p-5 sm:p-6">
+          <div className="rounded-2xl border border-cc-border bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-medium">{index.name} <span className="font-mono text-xs text-cc-muted">{index.symbol}</span></p>
               <p className="text-sm text-cc-muted">30 days <Change value={index.quote.m1.pct} /> · 1 year <Change value={index.quote.y1.pct} /></p>
@@ -68,7 +68,7 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
       <section className="mx-auto max-w-7xl px-5 py-14">
         <Kicker>All references</Kicker>
         <h2 className="mt-2 text-3xl">{brand.name} prices</h2>
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {models.map((m) => <PriceCard key={m.model.ticker} m={m} image={images[m.model.ticker]?.[0]} />)}
         </div>
       </section>

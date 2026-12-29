@@ -36,7 +36,7 @@ export default function ValuePage({ searchParams }: PageProps<"/value">) {
       <h1 className="mt-2 text-4xl sm:text-5xl">What is your watch worth?</h1>
       <p className="mt-3 max-w-2xl text-cc-muted">Choose the reference and tell us about its condition. The estimate comes from completed sales of the same watch.</p>
       <div className="mt-10">
-        <Suspense fallback={<div className="h-96 rounded-3xl bg-cc-secondary animate-pulse" />}>
+        <Suspense fallback={<div className="h-96 rounded-2xl bg-cc-secondary animate-pulse" />}>
           <ValuatorSection searchParams={searchParams} />
         </Suspense>
       </div>

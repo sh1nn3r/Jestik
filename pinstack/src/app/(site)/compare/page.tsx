@@ -6,7 +6,7 @@ import ComparePicker from "@/components/site/ComparePicker";
 import { Change, Kicker, WatchImage } from "@/components/site/bits";
 import { PAIRS } from "@/lib/content";
 import { usd } from "@/lib/format";
-import { getProductImages, img } from "@/lib/media";
+import { getProductImages } from "@/lib/media";
 import { getPublicMarket, spreadFor } from "@/lib/public";
 
 export const metadata: Metadata = { title: "Compare watches", description: "Compare the price, performance and trading activity of any two watches side by side." };
@@ -38,7 +38,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
   return (
     <>
       <div className="mt-8"><ComparePicker options={options} a={A.model.ticker} b={B.model.ticker} /></div>
-      <div className="mt-8 overflow-hidden rounded-3xl border border-cc-border bg-white">
+      <div className="mt-8 overflow-hidden rounded-2xl border border-cc-border bg-white">
         <div className="grid grid-cols-[minmax(0,0.8fr)_1fr_1fr] border-b border-cc-border">
           <div />
           {[A, B].map((m, i) => (
@@ -57,7 +57,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
           </div>
         ))}
       </div>
-      <div className="mt-8 rounded-3xl border border-cc-border bg-white p-5 sm:p-6">
+      <div className="mt-8 rounded-2xl border border-cc-border bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-2xl">Relative performance</h2>
           <p className="text-sm text-cc-muted">Both rebased to 100 from their first common day</p>
@@ -69,7 +69,7 @@ async function Comparison({ searchParams }: { searchParams: PageProps<"/compare"
 }
 
 export default async function ComparePage({ searchParams }: PageProps<"/compare">) {
-  const market = await getPublicMarket();
+  const [market, images] = await Promise.all([getPublicMarket(), getProductImages()]);
   const by = new Set(market.models.filter((m) => m.quote.last > 0).map((m) => m.model.ticker));
   const pairs = PAIRS.filter((p) => by.has(p.a) && by.has(p.b));
   return (
@@ -77,7 +77,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
       <Kicker>Compare</Kicker>
       <h1 className="mt-2 text-4xl sm:text-5xl">Two watches, side by side</h1>
       <p className="mt-4 max-w-2xl text-cc-muted">Price, range, performance and how often each trades. Pick any two references.</p>
-      <Suspense fallback={<div className="mt-8 h-[40rem] animate-pulse rounded-3xl bg-cc-secondary" />}>
+      <Suspense fallback={<div className="mt-8 h-[40rem] animate-pulse rounded-2xl bg-cc-secondary" />}>
         <Comparison searchParams={searchParams} />
       </Suspense>
       {pairs.length > 0 && (
@@ -85,9 +85,11 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
           <h2 className="text-3xl">Popular match-ups</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {pairs.map((p) => (
-              <Link key={p.a + p.b} href={`/compare?a=${p.a}&b=${p.b}`} className="group overflow-hidden rounded-2xl border border-cc-border bg-white">
-                <WatchImage src={img(p.image)} alt="" sizes="(min-width:1024px) 33vw, 50vw" className="aspect-[16/10]" />
-                <p className="p-4 font-display text-lg group-hover:text-cc-primary">{p.title}</p>
+              <Link key={p.a + p.b} href={`/compare?a=${p.a}&b=${p.b}`} className="group overflow-hidden rounded-2xl border border-cc-border bg-white p-4">
+                <div className="grid grid-cols-2 gap-2">
+                  {[p.a, p.b].map((t) => <WatchImage key={t} src={images[t]?.[0]} alt="" sizes="(min-width:1024px) 16vw, 25vw" className="aspect-square rounded-xl" />)}
+                </div>
+                <p className="mt-3 font-medium group-hover:underline">{p.title}</p>
               </Link>
             ))}
           </div>

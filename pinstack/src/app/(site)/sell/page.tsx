@@ -55,7 +55,7 @@ export default function SellPage({ searchParams }: PageProps<"/sell">) {
       <section className="mx-auto max-w-7xl px-5 py-16">
         <div className="grid gap-5 md:grid-cols-3">
           {WAYS.map(([t, d, tag]) => (
-            <div key={t} className="rounded-3xl border border-cc-border bg-white p-6">
+            <div key={t} className="rounded-2xl border border-cc-border bg-white p-6">
               <span className="rounded-full bg-cc-accent px-3 py-1 text-xs font-medium text-cc-primary">{tag}</span>
               <h2 className="mt-4 text-2xl">{t}</h2>
               <p className="mt-2 text-sm text-cc-muted">{d}</p>
@@ -77,7 +77,7 @@ export default function SellPage({ searchParams }: PageProps<"/sell">) {
             ))}
           </ol>
         </div>
-        <div id="form" className="scroll-mt-24 rounded-3xl border border-cc-border bg-white p-6 shadow-sm sm:p-8">
+        <div id="form" className="scroll-mt-24 rounded-2xl border border-cc-border bg-white p-6 shadow-sm sm:p-8">
           <h2 className="text-3xl">Tell us about your watch</h2>
           <p className="mb-6 mt-2 text-sm text-cc-muted">We reply within one business day. No obligation.</p>
           <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-cc-secondary" />}>

@@ -9,36 +9,13 @@ export const img = (name: string) => `${MEDIA}/${name}`;
 
 const CARDS = new Set(["rolex", "patek-philippe", "audemars-piguet", "omega", "cartier", "panerai", "richard-mille", "tudor", "vacheron-constantin"]);
 const CINE: Record<string, string> = { "audemars-piguet": "cine-ap.jpg", cartier: "cine-cartier.jpg", omega: "cine-omega.jpg", panerai: "cine-panerai.jpg", "vacheron-constantin": "cine-vc.jpg" };
-const BANNER: Record<string, string> = { rolex: "vs-daytona-116500ln-126500ln.jpg", "patek-philippe": "hero-5711.jpg", tudor: "vs-tudor.jpg" };
+const BANNER: Record<string, string> = { "patek-philippe": "hero-5711.jpg" };
 
 export const brandCard = (slug: string) => (CARDS.has(slug) ? img(`card-${slug}.jpg`) : null);
-export const brandBanner = (slug: string) => img(CINE[slug] ?? BANNER[slug] ?? "hero-travertine.jpg");
-
-/** A family-level photo used when the store has no listing for the exact reference. */
-const FAMILY: [RegExp, string][] = [
-  [/GMT-Master/i, "vs-gmt.jpg"],
-  [/Submariner/i, "vs-submariner-124060-126610ln.jpg"],
-  [/Daytona/i, "vs-daytona-116500ln-126500ln.jpg"],
-  [/Day-Date/i, "vs-daydate.jpg"],
-  [/Datejust/i, "vs-dj41.jpg"],
-  [/Explorer/i, "vs-exp2.jpg"],
-  [/Royal Oak Offshore/i, "hero-3.jpg"],
-  [/Royal Oak/i, "card-audemars-piguet.jpg"],
-  [/Nautilus/i, "hero-5711.jpg"],
-  [/Aquanaut/i, "vs-aqua.jpg"],
-  [/Speedmaster/i, "vs-speedy.jpg"],
-  [/Black Bay|Tudor/i, "vs-tudor.jpg"],
-];
-
-export function isRepresentative(url: string) {
-  return url.startsWith(MEDIA);
-}
-
-function familyImage(c: (typeof CATALOG)[number]): string | null {
-  const hit = FAMILY.find(([re]) => re.test(c.family) || re.test(c.name));
-  if (hit) return img(hit[1]);
-  return brandCard(c.brand);
-}
+export const brandBanner = (slug: string) => {
+  const f = CINE[slug] ?? BANNER[slug] ?? (CARDS.has(slug) ? `card-${slug}.jpg` : null);
+  return f ? img(f) : null;
+};
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -70,8 +47,8 @@ async function searchImages(reference: string): Promise<string[]> {
 }
 
 /**
- * Photos for each reference: its Chrono Candy listing, else a store search for the exact
- * reference, else a representative family photo. Cached for a day.
+ * Photos for each reference: its Chrono Candy listing, else a store listing whose title or
+ * handle carries the exact reference. Never a stand-in: no match means no photo. Cached for a day.
  */
 export async function getProductImages(): Promise<Record<string, string[]>> {
   "use cache";
@@ -81,10 +58,6 @@ export async function getProductImages(): Promise<Record<string, string[]>> {
     CATALOG.map(async (c) => {
       let photos = c.storeHandle ? await listingImages(c.storeHandle) : [];
       if (!photos.length) photos = await searchImages(c.reference);
-      if (!photos.length) {
-        const f = familyImage(c);
-        if (f) photos = [f];
-      }
       return [c.ticker, photos] as const;
     }),
   );

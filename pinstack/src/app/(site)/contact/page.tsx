@@ -23,7 +23,7 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-      <div className="rounded-3xl border border-cc-border bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-cc-border bg-white p-6 shadow-sm sm:p-8">
         <h2 className="mb-6 text-3xl">Send a message</h2>
         <LeadForm kind="contact" cta="Send message" />
       </div>

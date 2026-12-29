@@ -12,7 +12,7 @@ export default function FaqPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <Kicker>Help</Kicker>
       <h1 className="mt-2 text-4xl sm:text-5xl">Frequently asked questions</h1>
-      <div className="mt-10 divide-y divide-cc-border rounded-3xl border border-cc-border bg-white">
+      <div className="mt-10 divide-y divide-cc-border rounded-2xl border border-cc-border bg-white">
         {FAQ.map(([q, a], i) => (
           <details key={q} open={i === 0} className="group px-6 py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">{q}<span className="text-xl text-cc-muted transition group-open:rotate-45">+</span></summary>

@@ -41,6 +41,7 @@ export default function Search({
   size = "md",
   autoFocus = false,
   onDone,
+  tone = "light",
 }: {
   items: SearchItem[];
   target?: "price" | "value";
@@ -48,6 +49,7 @@ export default function Search({
   size?: "md" | "lg";
   autoFocus?: boolean;
   onDone?: () => void;
+  tone?: "light" | "dark";
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -72,8 +74,8 @@ export default function Search({
   const lg = size === "lg";
   return (
     <div ref={box} className="relative w-full">
-      <div className={`flex items-center gap-2 rounded-full border border-cc-border bg-white ${lg ? "pl-5 pr-2 py-2 shadow-lg shadow-black/5" : "pl-4 pr-3 py-2"}`}>
-        <svg aria-hidden viewBox="0 0 20 20" className={`${lg ? "h-5 w-5" : "h-4 w-4"} shrink-0 text-cc-muted`} fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" /></svg>
+      <div className={`flex items-center gap-2 ${tone === "dark" ? "rounded-lg bg-white/10 text-white focus-within:bg-white/15" : `rounded-full border border-cc-border bg-white ${lg ? "shadow-lg shadow-black/5" : ""}`} ${lg ? "pl-5 pr-2 py-2" : "pl-3.5 pr-3 py-2"}`}>
+        <svg aria-hidden viewBox="0 0 20 20" className={`${lg ? "h-5 w-5" : "h-4 w-4"} shrink-0 ${tone === "dark" ? "text-white/60" : "text-cc-muted"}`} fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" /></svg>
         <input
           value={q}
           autoFocus={autoFocus}
@@ -87,7 +89,7 @@ export default function Search({
           }}
           placeholder={placeholder}
           aria-label="Search watches"
-          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-cc-muted/80 ${lg ? "text-base py-1.5" : "text-sm"}`}
+          className={`min-w-0 flex-1 bg-transparent outline-none ${tone === "dark" ? "placeholder:text-white/50" : "placeholder:text-cc-muted/80"} ${lg ? "text-base py-1.5" : "text-sm"}`}
         />
         {lg && (
           <button

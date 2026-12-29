@@ -9,7 +9,7 @@ import { Change, Kicker, PriceCard, btn, btnGhost } from "@/components/site/bits
 import { CATALOG, storeUrl } from "@/lib/catalog";
 import { PAIRS } from "@/lib/content";
 import { usd } from "@/lib/format";
-import { getProductImages, isRepresentative } from "@/lib/media";
+import { getProductImages } from "@/lib/media";
 import { getPublicMarket, spreadFor } from "@/lib/public";
 
 export async function generateStaticParams() {
@@ -63,13 +63,13 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
       </nav>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-        <Gallery images={photos} alt={label} representative={photos.length === 1 && isRepresentative(photos[0])} />
+        <Gallery images={photos} alt={label} />
         <div>
           <Kicker>{brand.name} · {model.family}</Kicker>
           <h1 className="mt-2 text-4xl sm:text-5xl">{model.name}</h1>
           <p className="mt-2 font-mono text-sm text-cc-muted">Ref. {model.reference}</p>
 
-          <div className="mt-8 rounded-3xl border border-cc-border bg-white p-6">
+          <div className="mt-8 rounded-2xl border border-cc-border bg-white p-6">
             <p className="text-sm text-cc-muted">Market value today</p>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <span className="font-display text-5xl tabular-nums">{usd(quote.last)}</span>
@@ -97,12 +97,12 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
           </div>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <div className="rounded-3xl border border-cc-border bg-white p-5">
+            <div className="rounded-2xl border border-cc-border bg-white p-5">
               <p className="font-medium">Price alert</p>
               <p className="mb-4 mt-1 text-sm text-cc-muted">We&apos;ll email you when it crosses your number.</p>
               <AlertForm ticker={model.ticker} label={label} price={quote.last} />
             </div>
-            <div className="rounded-3xl bg-cc-primary p-5 text-white">
+            <div className="rounded-2xl bg-cc-primary p-5 text-white">
               <p className="font-medium">Selling one?</p>
               <p className="mt-1 text-sm text-white/70">Get a firm offer to buy, consign or trade, based on today&apos;s value.</p>
               <Link href={`/sell?ref=${model.ticker}`} className="mt-5 inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-medium text-cc-primary hover:bg-cc-accent">Request an offer</Link>
@@ -114,7 +114,7 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
         </div>
       </div>
 
-      <section className="mt-14 rounded-3xl border border-cc-border bg-white p-5 sm:p-6">
+      <section className="mt-14 rounded-2xl border border-cc-border bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-2xl">Price history</h2>
           <p className="text-sm text-cc-muted">Dots mark completed sales · as of {market.asOf}</p>
@@ -149,7 +149,7 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
       {related.length > 0 && (
         <section className="mt-14">
           <h2 className="text-2xl">Similar watches</h2>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
             {related.map((m) => <PriceCard key={m.model.ticker} m={m} image={images[m.model.ticker]?.[0]} />)}
           </div>
         </section>

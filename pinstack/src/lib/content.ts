@@ -1,19 +1,18 @@
 /** Editorial content for the public site: head-to-head pairings and buyer's guides. */
 
 export const PAIRS = [
-  { a: "RLX-116500LN", b: "RLX-126500LN", title: "Daytona: 116500LN vs 126500LN", image: "vs-daytona-116500ln-126500ln.jpg" },
-  { a: "RLX-126710BLNR", b: "RLX-126710GRNR", title: "GMT-Master II: Batman vs Bruce Wayne", image: "vs-gmt.jpg" },
-  { a: "RLX-116610LV", b: "RLX-126610LV", title: "Submariner: the 40mm vs 41mm Kermit", image: "vs-submariner-124060-126610ln.jpg" },
-  { a: "PP-5168G", b: "PP-5164A", title: "Aquanaut: 5168G vs Travel Time 5164A", image: "vs-aqua.jpg" },
-  { a: "OMG-MOONWATCH", b: "OMG-SNOOPY", title: "Speedmaster: Moonwatch vs Silver Snoopy", image: "vs-speedy.jpg" },
-  { a: "PP-5712A", b: "PP-5980R", title: "Nautilus: 5712/1A vs 5980/1R", image: "vs-nautilus-5711-5811.jpg" },
+  { a: "RLX-116500LN", b: "RLX-126500LN", title: "Daytona: 116500LN vs 126500LN" },
+  { a: "RLX-126710BLNR", b: "RLX-126710GRNR", title: "GMT-Master II: Batman vs Bruce Wayne" },
+  { a: "RLX-116610LV", b: "RLX-126610LV", title: "Submariner: the 40mm vs 41mm Kermit" },
+  { a: "PP-5168G", b: "PP-5164A", title: "Aquanaut: 5168G vs Travel Time 5164A" },
+  { a: "OMG-MOONWATCH", b: "OMG-SNOOPY", title: "Speedmaster: Moonwatch vs Silver Snoopy" },
+  { a: "PP-5712A", b: "PP-5980R", title: "Nautilus: 5712/1A vs 5980/1R" },
 ];
 
 export interface Guide {
   slug: string;
   title: string;
   dek: string;
-  image: string;
   minutes: number;
   body: { h?: string; p?: string; list?: string[] }[];
 }
@@ -23,7 +22,6 @@ export const GUIDES: Guide[] = [
     slug: "what-full-set-means",
     title: "What “full set” really means",
     dek: "Box, papers, tags and extras: what each piece adds to a watch’s value, and what to check before you pay for it.",
-    image: "guide-full-set.jpg",
     minutes: 5,
     body: [
       { p: "“Full set” is the most used phrase in the pre-owned market and one of the least consistent. Two listings can both say it and mean very different things. Here is what a complete set is, and why each part matters to the price." },
@@ -41,7 +39,6 @@ export const GUIDES: Guide[] = [
     slug: "servicing-and-value",
     title: "Servicing and resale value",
     dek: "When a service helps a sale, when polishing hurts it, and what to keep from the brand’s paperwork.",
-    image: "guide-service.jpg",
     minutes: 4,
     body: [
       { p: "A mechanical watch needs a service every five to ten years. For resale, the question is less whether it has been serviced and more how." },
@@ -59,7 +56,6 @@ export const GUIDES: Guide[] = [
     slug: "spotting-a-fake-rolex",
     title: "Spotting a fake Rolex",
     dek: "The checks that catch most counterfeits, and why the best fakes now need a professional eye.",
-    image: "guide-fake-rolex.jpg",
     minutes: 6,
     body: [
       { p: "Counterfeits have improved dramatically. Many of the old tells no longer work, and some “super clones” use convincing movements. These checks still catch a lot, but treat them as a first filter, not a guarantee." },

@@ -65,3 +65,18 @@ export function searchIndex(market: Market, images: Record<string, string[]>): S
       image: images[m.model.ticker]?.[0] ?? null,
     }));
 }
+
+export interface Activity {
+  ticker: string;
+  label: string;
+  price: number;
+  date: string;
+}
+
+/** Latest completed sales across the market, newest first, for the activity strip. */
+export function recentActivity(market: Market, n = 24): Activity[] {
+  return market.models
+    .flatMap((m) => m.sales.map((s) => ({ ticker: m.model.ticker, label: `${m.brand.name} ${m.model.name}`, price: Math.round(s.price), date: s.date })))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, n);
+}

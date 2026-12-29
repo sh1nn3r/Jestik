@@ -36,7 +36,7 @@ export default function Valuator({ models, initial }: { models: ValuatorModel[];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
-      <div className="rounded-3xl border border-cc-border bg-white p-6 space-y-4">
+      <div className="rounded-2xl border border-cc-border bg-white p-6 space-y-4">
         <label className="block">
           <span className="text-sm font-medium">Watch</span>
           <select value={ticker} onChange={(e) => setTicker(e.target.value)} className={`${field} mt-1.5`}>
@@ -69,7 +69,7 @@ export default function Valuator({ models, initial }: { models: ValuatorModel[];
         <p className="text-xs text-cc-muted">Don&apos;t see your watch? Use the form below and we&apos;ll value it by hand.</p>
       </div>
 
-      <div className="rounded-3xl bg-cc-primary text-white p-6 sm:p-8 flex flex-col">
+      <div className="rounded-2xl bg-cc-primary text-white p-6 sm:p-8 flex flex-col">
         {model && est ? (
           <>
             <div className="flex items-center gap-4">

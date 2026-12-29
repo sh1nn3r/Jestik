@@ -26,7 +26,7 @@ export default async function AboutPage() {
             <Link href="/contact" className="inline-flex items-center rounded-full border border-cc-border bg-white px-6 py-3 text-sm font-medium">Contact us</Link>
           </div>
         </div>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
           <Image src={img("hero-5726.jpg")} alt="" fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
         </div>
       </section>
@@ -42,7 +42,7 @@ export default async function AboutPage() {
               ["Exact references", "A Submariner 126610LN and 126610LV are different watches with different prices. We never blend references together."],
               ["Indexes by brand", "Each brand index follows the average daily move of its references from a base of 1000, so you can see the direction of a whole market at a glance."],
             ].map(([t, d]) => (
-              <div key={t} className="rounded-3xl bg-white p-6">
+              <div key={t} className="rounded-2xl bg-white p-6">
                 <p className="font-display text-xl">{t}</p>
                 <p className="mt-2 text-sm text-cc-muted">{d}</p>
               </div>

@@ -56,11 +56,11 @@ export default function PricesExplorer({ rows, brands }: { rows: Row[]; brands: 
       .sort(SORTS[sort].fn);
   }, [rows, brand, band, sort, q]);
 
-  const chip = (on: boolean) => `whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition ${on ? "border-cc-primary bg-cc-primary text-white" : "border-cc-border bg-white hover:border-cc-primary/40"}`;
+  const chip = (on: boolean) => `whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition ${on ? "border-cc-ink bg-cc-ink text-white" : "border-cc-border bg-white hover:border-cc-primary/40"}`;
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-5 border-b border-cc-border bg-cc-bg/95 px-5 py-4 backdrop-blur">
+      <div className="sticky top-[5.6rem] z-20 -mx-5 border-b border-cc-border bg-cc-bg/95 px-5 py-4 backdrop-blur">
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           <button className={chip(brand === "all")} onClick={() => setBrand("all")}>All brands</button>
           {brands.map((b) => <button key={b.slug} className={chip(brand === b.slug)} onClick={() => setBrand(b.slug)}>{b.name}</button>)}
@@ -87,20 +87,18 @@ export default function PricesExplorer({ rows, brands }: { rows: Row[]; brands: 
       {shown.length === 0 && <p className="py-20 text-center text-cc-muted">No watches match those filters.</p>}
 
       {view === "grid" ? (
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {shown.map((r) => (
-            <Link key={r.ticker} href={`/prices/${r.ticker}`} className="group flex flex-col overflow-hidden rounded-2xl border border-cc-border bg-white transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/5">
-              <div className="relative aspect-[4/3] bg-cc-photo">
+            <Link key={r.ticker} href={`/prices/${r.ticker}`} className="group block">
+              <div className="relative aspect-square overflow-hidden rounded-xl bg-cc-photo">
                 {r.image && <Image src={r.image} alt={`${r.brand} ${r.name}`} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />}
-                <div className="absolute right-3 top-3"><SaveButton ticker={r.ticker} compact /></div>
+                <div className="absolute right-2.5 top-2.5"><SaveButton ticker={r.ticker} compact /></div>
               </div>
-              <div className="flex flex-1 flex-col p-4">
-                <div className="flex justify-between text-[11px] uppercase tracking-wider text-cc-muted"><span>{r.brand}</span><span className="font-mono normal-case">{r.reference.split(".")[0]}</span></div>
-                <p className="mt-1.5 line-clamp-2 font-medium leading-snug group-hover:text-cc-primary">{r.name}</p>
-                <div className="mt-auto flex items-baseline justify-between pt-4">
-                  <span className="text-lg font-semibold tabular-nums">{usd(r.price)}</span>
-                  <span className="text-sm"><Pct v={r.y1} /></span>
-                </div>
+              <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.12em] text-cc-muted">{r.brand}</p>
+              <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug group-hover:underline">{r.name} <span className="text-cc-muted">· {r.reference.split(".")[0]}</span></p>
+              <div className="mt-1.5 flex items-baseline justify-between">
+                <span className="font-semibold tabular-nums">{usd(r.price)}</span>
+                <span className="text-xs"><Pct v={r.y1} /></span>
               </div>
             </Link>
           ))}

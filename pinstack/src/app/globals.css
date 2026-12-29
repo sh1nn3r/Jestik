@@ -8,7 +8,7 @@
   --color-ink: #070a10;
   --color-gold: #d4af37;
   /* Public site (Chrono Candy palette) */
-  --color-cc-bg: #fdfeff;
+  --color-cc-bg: #fbfbf8;
   --color-cc-fg: #16251f;
   --color-cc-primary: #163226;
   --color-cc-primary-hover: #2a4639;
@@ -16,7 +16,8 @@
   --color-cc-secondary: #eef0f3;
   --color-cc-muted: #606a74;
   --color-cc-border: #dee2e5;
-  --color-cc-photo: #f1f3f5;
+  --color-cc-photo: #f0efeb;
+  --color-cc-ink: #0f241b;
   --font-sans: var(--font-dm, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-fraunces, Georgia), Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -30,8 +31,8 @@
 .tape:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .tape { animation: none; } }
 
-.site .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
-.site h1, .site h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
+.site .font-display { font-weight: 500; letter-spacing: -0.02em; }
+.site h1, .site h2 { font-weight: 500; letter-spacing: -0.02em; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
