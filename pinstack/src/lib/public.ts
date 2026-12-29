@@ -1,7 +1,9 @@
 import "server-only";
+import { DIAL } from "./catalog";
+import { getDealerPrices, normRef, type DealerRow } from "./dealer";
 import { getMarket } from "./market";
 import { PRICE_MARKUP_PCT } from "./site";
-import type { Market, ModelView, Point } from "./types";
+import type { Change, Market, ModelView, Point } from "./types";
 
 const k = 1 + PRICE_MARKUP_PCT / 100;
 const scale = (pts: Point[]) => (k === 1 ? pts : pts.map((p) => ({ time: p.time, value: p.value * k })));
@@ -28,9 +30,53 @@ export function publicModel(v: ModelView): ModelView {
   };
 }
 
+/** Fewest recent dealer asks we will price a watch from. */
+export const MIN_DEALER_ASKS = 5;
+
+/**
+ * Re-bases a model on the median recent dealer ask: the headline price becomes that median,
+ * the chart's last point moves to it, and every change is measured against it.
+ */
+function withDealer(v: ModelView, d: DealerRow): ModelView {
+  const last = d.median;
+  const old = v.quote.last;
+  const move = (c: Change): Change => {
+    const base = old - c.abs;
+    return base > 0 ? { abs: last - base, pct: (last / base - 1) * 100 } : c;
+  };
+  const series = v.series.length ? [...v.series.slice(0, -1), { ...v.series[v.series.length - 1], value: last }] : v.series;
+  return {
+    ...v,
+    series,
+    dealer: { n: d.n, median: d.median, low: d.low, high: d.high, newest: d.newest },
+    quote: {
+      ...v.quote,
+      last,
+      high52: Math.max(v.quote.high52, last),
+      low52: Math.min(v.quote.low52 || last, last),
+      d1: move(v.quote.d1), w1: move(v.quote.w1), m1: move(v.quote.m1), ytd: move(v.quote.ytd), y1: move(v.quote.y1),
+      premiumPct: v.quote.retail ? (last / v.quote.retail - 1) * 100 : null,
+    },
+  };
+}
+
+/** The all-years, all-sets dealer summary for a listing (and its dial, if it is one). */
+export function dealerFor(v: ModelView, rows: DealerRow[]) {
+  const ref = normRef(v.model.reference);
+  const dial = DIAL[v.model.ticker] ?? "";
+  return rows.find((r) => normRef(r.reference) === ref && r.dial === dial && r.year === "" && r.tier === "" && r.n >= MIN_DEALER_ASKS);
+}
+
 export async function getPublicMarket(): Promise<Market> {
-  const m = await getMarket();
-  return { ...m, models: m.models.map(publicModel) };
+  const [m, dealer] = await Promise.all([getMarket(), getDealerPrices()]);
+  return {
+    ...m,
+    models: m.models.map((v) => {
+      const d = dealerFor(v, dealer);
+      const pub = publicModel(d ? withDealer(v, d) : v);
+      return d ? { ...pub, dealer: { ...d, median: d.median * k, low: d.low * k, high: d.high * k } } : pub;
+    }),
+  };
 }
 
 /** Typical spread either side of the estimate, wider when a reference trades rarely. */

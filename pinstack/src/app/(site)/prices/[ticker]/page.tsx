@@ -6,7 +6,7 @@ import AlertForm from "@/components/site/AlertForm";
 import Gallery from "@/components/site/Gallery";
 import SaveButton from "@/components/site/SaveButton";
 import { Change, Kicker, PriceCard, btn, btnGhost } from "@/components/site/bits";
-import { CATALOG, storeUrl } from "@/lib/catalog";
+import { CATALOG, DIAL, storeUrl } from "@/lib/catalog";
 import { PAIRS } from "@/lib/content";
 import { usd } from "@/lib/format";
 import { getProductImages } from "@/lib/media";
@@ -138,7 +138,11 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
           <div>
             <h2 className="text-2xl">About this price</h2>
             <div className="mt-4 space-y-3 text-sm text-cc-muted">
-              <p>The value is a weighted average of completed sales of the {model.reference}, with recent sales counting most. It has {view.sales.length} recorded sale{view.sales.length === 1 ? "" : "s"}{view.sales90d ? `, ${view.sales90d} in the last 90 days` : ""}.</p>
+              {view.dealer ? (
+                <p>Based on {view.dealer.n} dealer prices for the {model.reference}{DIAL[model.ticker] ? ` with a ${DIAL[model.ticker]} dial` : ""} in the last 30 days, ranging from {usd(view.dealer.low)} to {usd(view.dealer.high)}. The chart&apos;s history comes from {view.sales.length} completed sale{view.sales.length === 1 ? "" : "s"}.</p>
+              ) : (
+                <p>The value is a weighted average of completed sales of the {model.reference}, with recent sales counting most. It has {view.sales.length} recorded sale{view.sales.length === 1 ? "" : "s"}{view.sales90d ? `, ${view.sales90d} in the last 90 days` : ""}.</p>
+              )}
               <p>Condition, box and papers, service history and polishing move the price of an individual watch. Use the valuation tool to adjust for yours.</p>
               <p><Link href="/about" className="text-cc-primary hover:underline">How we price watches →</Link></p>
             </div>

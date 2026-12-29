@@ -73,6 +73,16 @@ export interface ModelView {
   sales: Sale[];
   quote: Quote;
   sales90d: number;
+  /** Recent dealer asking prices behind the headline price, when there are enough. */
+  dealer?: DealerQuote;
+}
+
+export interface DealerQuote {
+  n: number;
+  median: number;
+  low: number;
+  high: number;
+  newest: string | null;
 }
 
 export interface IndexView {

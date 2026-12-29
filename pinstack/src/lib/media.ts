@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { CATALOG, STORE_ORIGIN } from "./catalog";
+import { CATALOG, DIAL, STORE_ORIGIN } from "./catalog";
 import { getUploadedPhotos } from "./photos";
 
 const MEDIA = (process.env.NEXT_PUBLIC_MEDIA_BASE ?? "https://nyyhlmenmsmvmzdowtpp.supabase.co/storage/v1/object/public/site/img").replace(/\/$/, "");
@@ -68,7 +68,7 @@ export async function getStoreImages(): Promise<Record<string, string[]>> {
   const entries = await Promise.all(
     CATALOG.map(async (c) => {
       let photos = c.storeHandle ? await listingImages(c.storeHandle) : [];
-      if (!photos.length) photos = await searchImages(c.reference);
+      if (!photos.length && !DIAL[c.ticker]) photos = await searchImages(c.reference);
       return [c.ticker, photos] as const;
     }),
   );

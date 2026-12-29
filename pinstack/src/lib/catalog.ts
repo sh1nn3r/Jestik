@@ -169,8 +169,9 @@ export const CATALOG: CatalogEntry[] = [
     "rolex-gmt-master-ii-40mm-yellow-gold-tiger-iron-dial-cerachrom-bezel-oyster-bracelet-126718grnr-2025", undefined, "RLX-126718GRNR"),
   m("rolex", "116713LN", "GMT-Master II", "GMT-Master II 40 Two-Tone Black",
     "rolex-steel-date-gmt-master-ii-40-watch-black-bezel-black-dial-oyster-bracelet-116713ln", undefined, "RLX-116713LN"),
-  m("rolex", "116500LN", "Cosmograph Daytona", "Daytona 40 Steel (116500LN)",
+  m("rolex", "116500LN", "Cosmograph Daytona", "Daytona 40 Steel White Dial \"Panda\"",
     "rolex-steel-cosmograph-daytona-40-watch-white-panda-index-dial-116500ln-w", undefined, "RLX-116500LN"),
+  m("rolex", "116500LN", "Cosmograph Daytona", "Daytona 40 Steel Black Dial", null, undefined, "RLX-116500LN-BK"),
   m("rolex", "116508", "Cosmograph Daytona", "Daytona 40 Yellow Gold",
     "rolex-yellow-gold-cosmograph-daytona-40-watch-white-index-dial-116508-wi", undefined, "RLX-116508"),
   m("rolex", "116509", "Cosmograph Daytona", "Daytona 40 White Gold",
@@ -232,3 +233,12 @@ export function storeUrl(model: WatchModel): string {
   if (model.storeHandle) return `${STORE_ORIGIN}/products/${model.storeHandle}`;
   return `${STORE_ORIGIN}/search?q=${encodeURIComponent(`${model.reference}`)}`;
 }
+
+/**
+ * Listings that are one dial of a reference. Dealer prices for these match on the dial too,
+ * and their photos never come from a reference search (which can't tell dials apart).
+ */
+export const DIAL: Record<string, string> = {
+  "RLX-116500LN": "white",
+  "RLX-116500LN-BK": "black",
+};
