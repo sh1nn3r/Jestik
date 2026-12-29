@@ -43,3 +43,25 @@ export function topMovers(models: ModelView[], key: "m1" | "y1" = "m1", n = 5) {
   const sorted = [...live].sort((a, b) => b.quote[key].pct - a.quote[key].pct);
   return { up: sorted.slice(0, n).filter((m) => m.quote[key].pct > 0), down: sorted.reverse().slice(0, n).filter((m) => m.quote[key].pct < 0) };
 }
+
+export interface SearchItem {
+  ticker: string;
+  brand: string;
+  name: string;
+  reference: string;
+  price: number;
+  image: string | null;
+}
+
+export function searchIndex(market: Market, images: Record<string, string[]>): SearchItem[] {
+  return market.models
+    .filter((m) => m.quote.last > 0)
+    .map((m) => ({
+      ticker: m.model.ticker,
+      brand: m.brand.name,
+      name: m.model.name,
+      reference: m.model.reference,
+      price: Math.round(m.quote.last),
+      image: images[m.model.ticker]?.[0] ?? null,
+    }));
+}

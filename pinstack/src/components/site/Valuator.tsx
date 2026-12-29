@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { CONDITIONS, SETS } from "@/lib/site";
 import LeadForm from "./LeadForm";
@@ -11,6 +12,7 @@ export interface ValuatorModel {
   value: number;
   spread: number;
   sales: number;
+  image: string | null;
 }
 
 const usd = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -70,9 +72,16 @@ export default function Valuator({ models, initial }: { models: ValuatorModel[];
       <div className="rounded-3xl bg-cc-primary text-white p-6 sm:p-8 flex flex-col">
         {model && est ? (
           <>
-            <p className="text-sm text-white/70">Estimated market value</p>
-            <p className="mt-1 text-sm font-medium">{model.brand} {model.label}</p>
-            <p className="mt-6 text-4xl sm:text-5xl font-semibold tabular-nums">{usd(est.mid)}</p>
+            <div className="flex items-center gap-4">
+              <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-white/10">
+                {model.image && <Image src={model.image} alt="" fill sizes="64px" className="object-cover" />}
+              </span>
+              <div>
+                <p className="text-sm text-white/70">Estimated market value</p>
+                <p className="mt-0.5 text-sm font-medium">{model.brand} {model.label}</p>
+              </div>
+            </div>
+            <p className="mt-6 font-display text-5xl sm:text-6xl tabular-nums">{usd(est.mid)}</p>
             <p className="mt-2 text-white/80 tabular-nums">Range {usd(est.low)} – {usd(est.high)}</p>
             <p className="mt-6 text-xs text-white/60">
               Based on {model.sales ? `${model.sales} completed sale${model.sales === 1 ? "" : "s"} of this reference` : "market data for this reference"}, adjusted for condition and set. A firm offer depends on photos and an inspection.
@@ -88,7 +97,7 @@ export default function Valuator({ models, initial }: { models: ValuatorModel[];
           </>
         ) : (
           <div className="my-auto">
-            <p className="text-2xl font-semibold">Pick a watch to see its value.</p>
+            <p className="font-display text-3xl">Pick a watch to see its value.</p>
             <p className="mt-2 text-white/70">Your estimate updates as you change condition and box and papers.</p>
           </div>
         )}

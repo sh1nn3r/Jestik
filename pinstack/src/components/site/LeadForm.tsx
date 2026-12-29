@@ -11,12 +11,14 @@ export default function LeadForm({
   showKind = false,
   showWatch = false,
   cta = "Request a firm offer",
+  defaults = {},
 }: {
   kind?: string;
   hidden?: Record<string, string>;
   showKind?: boolean;
   showWatch?: boolean;
   cta?: string;
+  defaults?: { watch?: string };
 }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, { ok: false });
 
@@ -41,7 +43,7 @@ export default function LeadForm({
           <option value="valuation">Just a valuation</option>
         </select>
       )}
-      {showWatch && <input name="watch" placeholder="Watch (brand, model, reference)" className={`${field} sm:col-span-2`} required />}
+      {showWatch && <input name="watch" defaultValue={defaults.watch} placeholder="Watch (brand, model, reference)" className={`${field} sm:col-span-2`} required />}
       <input name="name" placeholder="Name" className={field} required autoComplete="name" />
       <input name="phone" placeholder="Phone / WhatsApp" className={field} autoComplete="tel" />
       <input name="email" type="email" placeholder="Email" className={`${field} sm:col-span-2`} autoComplete="email" />

@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
     ];
   },
   cacheComponents: true,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "nyyhlmenmsmvmzdowtpp.supabase.co", pathname: "/storage/v1/object/public/**" },
+      { protocol: "https", hostname: "cdn.shopify.com" },
+    ],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

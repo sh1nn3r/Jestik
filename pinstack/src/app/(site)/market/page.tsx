@@ -6,7 +6,7 @@ import { usd } from "@/lib/format";
 import { getPublicMarket, topMovers } from "@/lib/public";
 
 export const metadata: Metadata = {
-  title: "Market update",
+  title: "Market report",
   description: "Where the luxury watch market is heading: index moves, the references rising and cooling, and what is trading most.",
 };
 
@@ -23,8 +23,8 @@ export default async function MarketPage() {
 
   return (
     <article className="mx-auto max-w-4xl px-5 py-12">
-      <p className="text-xs font-medium uppercase tracking-widest text-cc-muted">Market update · {monthName(market.asOf)}</p>
-      <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight">The market {dir} this month</h1>
+      <p className="text-xs font-medium uppercase tracking-[0.18em] text-cc-muted">Market report · {monthName(market.asOf)}</p>
+      <h1 className="mt-3 text-4xl sm:text-6xl">The market {dir} this month</h1>
       <p className="mt-4 text-lg text-cc-muted">
         The {ix.name} moved <Change value={ix.quote.m1.pct} /> over 30 days and <Change value={ix.quote.y1.pct} /> over the year, across {ix.constituents.length} references.
         {brands[0] && <> {brands[0].brand?.name} led the brands at <Change value={brands[0].quote.m1.pct} />.</>}
@@ -34,7 +34,7 @@ export default async function MarketPage() {
         <PriceChart series={ix.series} kind="index" height={300} theme="light" />
       </div>
 
-      <h2 className="mt-12 text-xl font-semibold">By brand, last 30 days</h2>
+      <h2 className="mt-14 text-3xl">By brand, last 30 days</h2>
       <ul className="mt-3 divide-y divide-cc-border rounded-2xl border border-cc-border bg-white">
         {brands.map((b) => (
           <li key={b.symbol} className="flex justify-between px-4 py-3 text-sm">
@@ -48,7 +48,7 @@ export default async function MarketPage() {
       <div className="mt-12 grid gap-8 md:grid-cols-2">
         {([["Rising", movers.up], ["Cooling", movers.down]] as const).map(([label, list]) => (
           <section key={label}>
-            <h2 className="text-xl font-semibold">{label}</h2>
+            <h2 className="text-3xl">{label}</h2>
             <ul className="mt-3 divide-y divide-cc-border rounded-2xl border border-cc-border bg-white">
               {list.length ? list.map((m) => (
                 <li key={m.model.ticker}>
@@ -65,7 +65,7 @@ export default async function MarketPage() {
 
       {active.length > 0 && (
         <>
-          <h2 className="mt-12 text-xl font-semibold">Most traded, last 90 days</h2>
+          <h2 className="mt-14 text-3xl">Most traded, last 90 days</h2>
           <ul className="mt-3 divide-y divide-cc-border rounded-2xl border border-cc-border bg-white">
             {active.map((m) => (
               <li key={m.model.ticker}>
