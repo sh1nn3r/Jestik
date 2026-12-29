@@ -9,7 +9,7 @@ import { Change, Kicker, PriceCard, btn, btnGhost } from "@/components/site/bits
 import { CATALOG, storeUrl } from "@/lib/catalog";
 import { PAIRS } from "@/lib/content";
 import { usd } from "@/lib/format";
-import { getProductImages } from "@/lib/media";
+import { getProductImages, isRepresentative } from "@/lib/media";
 import { getPublicMarket, spreadFor } from "@/lib/public";
 
 export async function generateStaticParams() {
@@ -63,7 +63,7 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
       </nav>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-        <Gallery images={photos} alt={label} />
+        <Gallery images={photos} alt={label} representative={photos.length === 1 && isRepresentative(photos[0])} />
         <div>
           <Kicker>{brand.name} · {model.family}</Kicker>
           <h1 className="mt-2 text-4xl sm:text-5xl">{model.name}</h1>

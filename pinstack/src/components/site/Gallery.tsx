@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
-export default function Gallery({ images, alt }: { images: string[]; alt: string }) {
+export default function Gallery({ images, alt, representative = false }: { images: string[]; alt: string; representative?: boolean }) {
   const [i, setI] = useState(0);
   if (!images.length)
     return (
@@ -15,6 +15,7 @@ export default function Gallery({ images, alt }: { images: string[]; alt: string
     <div>
       <div className="relative aspect-square overflow-hidden rounded-3xl bg-cc-photo">
         <Image src={images[i]} alt={alt} fill priority sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
+        {representative && <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-xs text-white backdrop-blur">Representative photo</span>}
       </div>
       {images.length > 1 && (
         <div className="mt-3 grid grid-cols-5 gap-2">

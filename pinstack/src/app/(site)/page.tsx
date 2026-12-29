@@ -107,7 +107,7 @@ export default async function Home() {
         <div className="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2">
           {brands.map(({ b, count, index }) => (
             <Link key={b.slug} href={`/brands/${b.slug}`} className="group relative w-56 shrink-0 snap-start overflow-hidden rounded-2xl sm:w-64">
-              <WatchImage src={brandCard(b.slug) ?? images[priced.find((m) => m.brand.slug === b.slug)?.model.ticker ?? ""]?.[0]} alt={b.name} sizes="256px" className="aspect-[4/5]" />
+              <WatchImage src={brandCard(b.slug) ?? priced.filter((m) => m.brand.slug === b.slug).map((m) => images[m.model.ticker]?.[0]).find(Boolean)} alt={b.name} sizes="256px" className="aspect-[4/5]" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                 <p className="font-display text-2xl">{b.name}</p>

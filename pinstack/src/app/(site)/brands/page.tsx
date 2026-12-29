@@ -22,7 +22,7 @@ export default async function BrandsPage() {
         {brands.map(({ b, models, index }) => (
           <Link key={b.slug} href={`/brands/${b.slug}`} className="group overflow-hidden rounded-3xl border border-cc-border bg-white">
             <div className="relative">
-              <WatchImage src={brandCard(b.slug) ?? images[models[0].model.ticker]?.[0]} alt={b.name} sizes="(min-width:1024px) 33vw, 50vw" className="aspect-[16/11]" />
+              <WatchImage src={brandCard(b.slug) ?? models.map((m) => images[m.model.ticker]?.[0]).find(Boolean)} alt={b.name} sizes="(min-width:1024px) 33vw, 50vw" className="aspect-[16/11]" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
               <p className="absolute bottom-4 left-5 font-display text-3xl text-white">{b.name}</p>
             </div>
