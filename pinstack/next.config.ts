@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     ];
   },
   cacheComponents: true,
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "nyyhlmenmsmvmzdowtpp.supabase.co", pathname: "/storage/v1/object/public/**" },

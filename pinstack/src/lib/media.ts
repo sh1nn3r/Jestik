@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG, STORE_ORIGIN } from "./catalog";
+import { getUploadedPhotos } from "./photos";
 
 const MEDIA = (process.env.NEXT_PUBLIC_MEDIA_BASE ?? "https://nyyhlmenmsmvmzdowtpp.supabase.co/storage/v1/object/public/site/img").replace(/\/$/, "");
 
@@ -51,6 +52,16 @@ async function searchImages(reference: string): Promise<string[]> {
  * handle carries the exact reference. Never a stand-in: no match means no photo. Cached for a day.
  */
 export async function getProductImages(): Promise<Record<string, string[]>> {
+  const [uploaded, store] = await Promise.all([getUploadedPhotos(), getStoreImages()]);
+  const out: Record<string, string[]> = {};
+  for (const t of new Set([...Object.keys(store), ...Object.keys(uploaded)])) {
+    out[t] = [...(uploaded[t] ?? []).map((p) => p.url), ...(store[t] ?? [])].slice(0, 8);
+  }
+  return out;
+}
+
+/** Photos from the store only. Uploaded photos (see getUploadedPhotos) take precedence. */
+export async function getStoreImages(): Promise<Record<string, string[]>> {
   "use cache";
   cacheLife("days");
   cacheTag("product-images");
