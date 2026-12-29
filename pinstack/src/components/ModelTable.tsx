@@ -23,12 +23,12 @@ export default function ModelTable({ models, showBrand = true }: { models: Model
           {models.map((m) => (
             <tr key={m.model.ticker} className="border-b border-line/60 hover:bg-zinc-900/60">
               <td className="py-2.5 pl-4 sm:pl-0">
-                <Link href={`/app/watch/${m.model.ticker}`} className="font-mono text-xs text-gold hover:underline">
+                <Link href={`/terminal/watch/${m.model.ticker}`} className="font-mono text-xs text-gold hover:underline">
                   {m.model.ticker}
                 </Link>
               </td>
               <td className="py-2.5">
-                <Link href={`/app/watch/${m.model.ticker}`} className="hover:underline">
+                <Link href={`/terminal/watch/${m.model.ticker}`} className="hover:underline">
                   {showBrand && <span className="text-zinc-500">{m.brand.name} </span>}
                   {m.model.name}
                 </Link>

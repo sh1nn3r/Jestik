@@ -26,7 +26,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <Link href="/app" className="hidden sm:inline text-sm text-cc-muted hover:text-cc-fg">Market terminal</Link>
+            <Link href="/terminal" className="hidden sm:inline text-sm text-cc-muted hover:text-cc-fg">Market terminal</Link>
             <Link href="/value" className="rounded-full bg-cc-primary px-4 py-2 text-sm font-medium text-white hover:bg-cc-primary-hover">
               Get a valuation
             </Link>
@@ -51,7 +51,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             ))}
           </div>
           <div className="flex flex-col gap-2 text-cc-muted">
-            <Link href="/app" className="hover:text-cc-fg">Market terminal</Link>
+            <Link href="/terminal" className="hover:text-cc-fg">Market terminal</Link>
             <a href={STORE_ORIGIN} className="hover:text-cc-fg">Shop at Chrono Candy ↗</a>
           </div>
         </div>

@@ -11,13 +11,13 @@ export async function generateStaticParams() {
   return BRANDS.map((b) => ({ brand: b.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/app/brands/[brand]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/terminal/brands/[brand]">): Promise<Metadata> {
   const { brand } = await params;
   const { index } = await getBrand(brand);
   return { title: index ? `${index.name} (${index.symbol})` : "Brand not found" };
 }
 
-export default async function BrandPage({ params }: PageProps<"/app/brands/[brand]">) {
+export default async function BrandPage({ params }: PageProps<"/terminal/brands/[brand]">) {
   const { brand } = await params;
   const { index, models } = await getBrand(brand);
   if (!index) notFound();
@@ -26,7 +26,7 @@ export default async function BrandPage({ params }: PageProps<"/app/brands/[bran
 
   return (
     <div className="space-y-6">
-      <Crumbs items={[{ href: "/app", label: "Markets" }, { label: b.name }]} />
+      <Crumbs items={[{ href: "/terminal", label: "Markets" }, { label: b.name }]} />
       <div className="flex items-center gap-3">
         <span className="h-3 w-3 rounded-full" style={{ background: b.color }} />
         <h1 className="text-2xl font-semibold">{index.name}</h1>
