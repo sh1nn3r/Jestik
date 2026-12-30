@@ -2,7 +2,7 @@ import Link from "next/link";
 import PriceChart from "@/components/PriceChart";
 import ModelTable from "@/components/ModelTable";
 import { Card, Pct, PctPill, Sparkline, Stat } from "@/components/ui";
-import { getMarket } from "@/lib/market";
+import { getPublicMarket as getMarket } from "@/lib/public";
 import { level, usd } from "@/lib/format";
 
 export default async function Home() {

@@ -21,7 +21,7 @@ export interface Row {
 
 const usd = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const SORTS = {
-  traded: { label: "Most traded", fn: (a: Row, b: Row) => b.sales - a.sales },
+  traded: { label: "Most listed", fn: (a: Row, b: Row) => b.sales - a.sales },
   high: { label: "Price: high to low", fn: (a: Row, b: Row) => b.price - a.price },
   low: { label: "Price: low to high", fn: (a: Row, b: Row) => a.price - b.price },
   up: { label: "Best 1-year change", fn: (a: Row, b: Row) => b.y1 - a.y1 },
@@ -113,7 +113,7 @@ export default function PricesExplorer({ rows, brands }: { rows: Row[]; brands: 
                 <th className="px-4 py-3 text-right font-medium">Price</th>
                 <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">30 days</th>
                 <th className="px-4 py-3 text-right font-medium">1 year</th>
-                <th className="hidden px-4 py-3 text-right font-medium lg:table-cell">Sales</th>
+                <th className="hidden px-4 py-3 text-right font-medium lg:table-cell">Dealer prices</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-cc-border">

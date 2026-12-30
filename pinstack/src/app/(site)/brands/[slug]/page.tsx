@@ -23,11 +23,11 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
   const { slug } = await params;
   const [market, images] = await Promise.all([getPublicMarket(), getProductImages()]);
   const brand = market.brands.find((b) => b.slug === slug);
-  const models = market.models.filter((m) => m.brand.slug === slug && m.quote.last > 0).sort((a, b) => b.sales.length - a.sales.length);
+  const models = market.models.filter((m) => m.brand.slug === slug && m.quote.last > 0).sort((a, b) => (b.dealer?.n ?? 0) - (a.dealer?.n ?? 0));
   if (!brand || !models.length) notFound();
   const index = market.indexes.find((i) => i.brand?.slug === slug);
   const prices = models.map((m) => m.quote.last);
-  const sales = models.reduce((n, m) => n + m.sales.length, 0);
+  const sales = models.reduce((n, m) => n + (m.dealer?.n ?? 0), 0);
 
   return (
     <>
@@ -41,7 +41,7 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
             {[
               ["References", String(models.length)],
               ["Price range", `${usd(Math.min(...prices))} – ${usd(Math.max(...prices))}`],
-              ["Completed sales", String(sales)],
+              ["Dealer prices, 30 days", sales.toLocaleString("en-US")],
               ...(index ? [["Index, 1 year", `${index.quote.y1.pct >= 0 ? "+" : ""}${index.quote.y1.pct.toFixed(1)}%`]] : []),
             ].map(([l, v]) => (
               <div key={l}>

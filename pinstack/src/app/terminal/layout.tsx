@@ -32,7 +32,7 @@ export default function TerminalLayout({ children }: LayoutProps<"/terminal">) {
       <main className="mx-auto w-full max-w-7xl px-4 py-6 flex-1">{children}</main>
       <footer className="border-t border-line text-xs text-zinc-500">
         <div className="mx-auto max-w-7xl px-4 py-6 flex flex-wrap gap-x-6 gap-y-2 justify-between">
-          <span>Values are estimates from completed sales. Not offers to buy or sell; no trading.</span>
+          <span>Values are estimates from wholesale dealer prices. Not offers to buy or sell; no trading.</span>
           <a href="https://www.tradingview.com/" className="hover:text-zinc-300">Charts by TradingView Lightweight Charts™</a>
         </div>
       </footer>

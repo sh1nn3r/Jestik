@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/prices/[ticker]">
   const { view, images } = await load((await params).ticker);
   if (!view) return { title: "Not found" };
   const title = `${view.brand.name} ${view.model.name} (${view.model.reference}) price`;
-  const description = `${view.brand.name} ${view.model.reference} is worth about ${usd(view.quote.last)} today. Price history, recent sales and a free valuation.`;
+  const description = `${view.brand.name} ${view.model.reference} is worth about ${usd(view.quote.last)} today. Price history and a free valuation.`;
   const image = images[view.model.ticker]?.[0];
   return { title, description, openGraph: { title, description, images: image ? [image] : undefined } };
 }
@@ -50,7 +50,7 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
     brand: { "@type": "Brand", name: brand.name },
     mpn: model.reference,
     image: photos.slice(0, 3),
-    offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: Math.round(quote.last * (1 - s)), highPrice: Math.round(quote.last * (1 + s)), offerCount: Math.max(1, view.sales.length) },
+    offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: Math.round(quote.last * (1 - s)), highPrice: Math.round(quote.last * (1 + s)), offerCount: Math.max(1, view.dealer?.n ?? view.sales.length) },
   };
 
   return (
@@ -117,15 +117,15 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
       <section className="mt-14 rounded-2xl border border-cc-border bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-2xl">Price history</h2>
-          <p className="text-sm text-cc-muted">Dots mark completed sales · as of {market.asOf}</p>
+          <p className="text-sm text-cc-muted">Daily median dealer price · as of {market.asOf}</p>
         </div>
-        <div className="mt-4"><PriceChart series={view.series} sales={view.sales} kind="usd" height={360} theme="light" defaultRange="ALL" /></div>
+        <div className="mt-4"><PriceChart series={view.series} kind="usd" height={360} theme="light" defaultRange="ALL" /></div>
       </section>
 
       {recent.length > 0 && (
         <section className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
-            <h2 className="text-2xl">Recent sales</h2>
+            <h2 className="text-2xl">Recent daily prices</h2>
             <ul className="mt-4 divide-y divide-cc-border rounded-2xl border border-cc-border bg-white">
               {recent.map((r, i) => (
                 <li key={i} className="flex justify-between px-5 py-3 text-sm">
@@ -139,9 +139,9 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
             <h2 className="text-2xl">About this price</h2>
             <div className="mt-4 space-y-3 text-sm text-cc-muted">
               {view.dealer ? (
-                <p>Based on {view.dealer.n} dealer prices for the {model.reference}{DIAL[model.ticker] ? ` with a ${DIAL[model.ticker]} dial` : ""} in the last 30 days, ranging from {usd(view.dealer.low)} to {usd(view.dealer.high)}. The chart&apos;s history comes from {view.sales.length} completed sale{view.sales.length === 1 ? "" : "s"}.</p>
+                <p>Based on {view.dealer.n} dealer prices for the {model.reference}{DIAL[model.ticker] ? ` with a ${DIAL[model.ticker]} dial` : ""} in the last 30 days, ranging from {usd(view.dealer.low)} to {usd(view.dealer.high)}. The chart shows the daily median dealer price.</p>
               ) : (
-                <p>The value is a weighted average of completed sales of the {model.reference}, with recent sales counting most. It has {view.sales.length} recorded sale{view.sales.length === 1 ? "" : "s"}{view.sales90d ? `, ${view.sales90d} in the last 90 days` : ""}.</p>
+                <p>The value follows daily median dealer prices for the {model.reference}, with recent days counting most. There are too few dealer prices in the last 30 days for a tighter estimate.</p>
               )}
               <p>Condition, box and papers, service history and polishing move the price of an individual watch. Use the valuation tool to adjust for yours.</p>
               <p><Link href="/about" className="text-cc-primary hover:underline">How we price watches →</Link></p>

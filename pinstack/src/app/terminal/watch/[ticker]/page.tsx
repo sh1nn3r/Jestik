@@ -6,7 +6,7 @@ import ModelTable from "@/components/ModelTable";
 import { Card, Crumbs, Pct, PctPill, Stat } from "@/components/ui";
 import { CATALOG, storeUrl } from "@/lib/catalog";
 import { bandwidthFor } from "@/lib/pricing";
-import { getModel } from "@/lib/market";
+import { getPublicModel as getModel } from "@/lib/public";
 import { usd } from "@/lib/format";
 
 export async function generateStaticParams() {

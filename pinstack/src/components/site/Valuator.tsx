@@ -84,7 +84,7 @@ export default function Valuator({ models, initial }: { models: ValuatorModel[];
             <p className="mt-6 font-display text-5xl sm:text-6xl tabular-nums">{usd(est.mid)}</p>
             <p className="mt-2 text-white/80 tabular-nums">Range {usd(est.low)} – {usd(est.high)}</p>
             <p className="mt-6 text-xs text-white/60">
-              Based on {model.sales ? `${model.sales} completed sale${model.sales === 1 ? "" : "s"} of this reference` : "market data for this reference"}, adjusted for condition and set. A firm offer depends on photos and an inspection.
+              Based on {model.sales ? `${model.sales} dealer prices for this reference in the last 30 days` : "wholesale prices for this reference"}, adjusted for condition and set. A firm offer depends on photos and an inspection.
             </p>
             <div className="mt-8 rounded-2xl bg-white p-5 text-cc-fg">
               <p className="font-medium">Want a firm offer?</p>

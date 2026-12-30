@@ -12,13 +12,13 @@ import type { ModelView } from "@/lib/types";
 export default async function Home() {
   const [market, images] = await Promise.all([getPublicMarket(), getProductImages()]);
   const priced = market.models.filter((m) => m.quote.last > 0);
-  const traded = [...priced].sort((a, b) => b.sales.length - a.sales.length);
+  const traded = [...priced].sort((a, b) => (b.dealer?.n ?? b.sales.length) - (a.dealer?.n ?? a.sales.length));
   const rising = [...priced].filter((m) => m.sales.length).sort((a, b) => b.quote.y1.pct - a.quote.y1.pct);
   const under = traded.filter((m) => m.quote.last < 20000);
   const grails = [...priced].filter((m) => m.quote.last >= 50000).sort((a, b) => b.quote.last - a.quote.last);
   const movers = topMovers(priced, "y1", 5);
   const ix = market.composite;
-  const totalSales = priced.reduce((n, m) => n + m.sales.length, 0);
+  const totalAsks = priced.reduce((n, m) => n + (m.dealer?.n ?? 0), 0);
   const brands = market.brands
     .map((b) => ({ b, models: priced.filter((m) => m.brand.slug === b.slug) }))
     .filter((x) => x.models.length)
@@ -41,7 +41,7 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-cc-ink text-white">
         <div className="mx-auto grid max-w-[1320px] items-center gap-8 px-5 pt-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:pt-0">
           <div className="py-4 md:py-20">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/60">Prices from {totalSales} completed sales</p>
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/60">{totalAsks ? `Prices from ${totalAsks.toLocaleString("en-US")} dealer prices this month` : "Live wholesale prices"}</p>
             <h1 className="mt-4 max-w-xl text-4xl leading-[1.08] sm:text-5xl">Know what any luxury watch is worth today.</h1>
             <p className="mt-4 max-w-lg text-white/70">Live market prices, instant valuations and offers to buy, consign or trade, for Rolex, Patek Philippe, Audemars Piguet and more.</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -63,7 +63,7 @@ export default async function Home() {
       <section className="mx-auto max-w-[1320px] px-5 pt-8 pb-12 sm:pb-16">
         <HomeTabs
           tabs={[
-            { id: "traded", label: "Most traded", panel: grid(traded) },
+            { id: "traded", label: "Most listed", panel: grid(traded) },
             { id: "rising", label: "Rising", panel: grid(rising) },
             ...(under.length >= 4 ? [{ id: "under", label: "Under $20k", panel: grid(under) }] : []),
             ...(grails.length >= 4 ? [{ id: "grails", label: "$50k and up", panel: grid(grails) }] : []),
@@ -75,10 +75,10 @@ export default async function Home() {
       <section className="mx-auto max-w-[1320px] px-5 pb-4">
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="rounded-2xl border border-cc-border bg-white p-6 sm:p-8">
-            <p className="text-lg font-medium">Prices you can trace back to real sales</p>
-            <p className="mt-2 max-w-lg text-sm text-cc-muted">Not asking prices. Every number on {market.models.length ? "this site" : "the site"} comes from completed sales of the exact reference, weighted toward the most recent.</p>
+            <p className="text-lg font-medium">Prices from the live wholesale market</p>
+            <p className="mt-2 max-w-lg text-sm text-cc-muted">Every number comes from what dealers are asking for the exact reference right now, across thousands of wholesale listings, with outliers removed.</p>
             <ul className="mt-5 flex flex-wrap gap-2 text-sm">
-              {["Completed sales only", "Exact references", "Updated as sales land"].map((t) => (
+              {["Live dealer prices", "Exact references and dials", "Updated daily"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5 rounded-full bg-cc-accent px-3 py-1.5 text-cc-primary">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2"><path d="m3.5 8.5 3 3 6-7" /></svg>{t}
                 </li>
@@ -157,7 +157,7 @@ export default async function Home() {
       <Section title="Buy and sell with the numbers on your side">
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            ["M4 17l5-5 4 3 7-8", "Real market prices", "Every reference valued from completed sales, with a chart, a range and the latest sales behind it."],
+            ["M4 17l5-5 4 3 7-8", "Real market prices", "Every reference valued from live wholesale dealer prices, with a chart and a range."],
             ["M12 3v18M3 12h18", "Instant valuations", "Pick your watch, its condition and set, and see what it's worth in seconds. Then get a firm offer."],
             ["M5 12l4 4 10-10", "Offers within a day", "Sell outright, consign or trade. Fully insured shipping and payment by wire once verified."],
           ].map(([d, t, body]) => (
@@ -175,7 +175,7 @@ export default async function Home() {
         <div className="grid overflow-hidden rounded-2xl bg-cc-photo md:grid-cols-2">
           <div className="flex flex-col justify-center p-8 sm:p-12">
             <h2 className="text-3xl sm:text-4xl">What&apos;s your watch worth?</h2>
-            <p className="mt-3 max-w-md text-cc-muted">Get an instant estimate from completed sales of the same reference, adjusted for condition and box and papers.</p>
+            <p className="mt-3 max-w-md text-cc-muted">Get an instant estimate from live dealer prices for the same reference, adjusted for condition and box and papers.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/value" className="rounded-full bg-cc-ink px-6 py-3 text-sm font-medium text-white hover:bg-cc-primary">Value my watch</Link>
               <Link href="/sell" className="rounded-full border border-cc-fg/15 bg-white px-6 py-3 text-sm font-medium hover:border-cc-fg/30">Sell or consign</Link>

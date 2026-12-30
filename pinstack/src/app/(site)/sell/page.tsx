@@ -48,7 +48,7 @@ export default function SellPage({ searchParams }: PageProps<"/sell">) {
         <div className="mx-auto max-w-7xl px-5 py-24 text-white sm:py-32">
           <Kicker className="!text-white/60">Sell &amp; consign</Kicker>
           <h1 className="mt-3 max-w-2xl text-5xl sm:text-6xl">Sell your watch with real numbers behind the offer.</h1>
-          <p className="mt-5 max-w-xl text-lg text-white/75">Every offer starts from completed sales of your exact reference, so you know where it comes from.</p>
+          <p className="mt-5 max-w-xl text-lg text-white/75">Every offer starts from live wholesale prices for your exact reference, so you know where it comes from.</p>
         </div>
       </section>
 

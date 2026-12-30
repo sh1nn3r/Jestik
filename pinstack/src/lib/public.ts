@@ -1,7 +1,7 @@
 import "server-only";
 import { DIAL } from "./catalog";
 import { getDealerPrices, normRef, type DealerRow } from "./dealer";
-import { getMarket } from "./market";
+import { getBrand, getMarket } from "./market";
 import { PRICE_MARKUP_PCT } from "./site";
 import type { Change, Market, ModelView, Point } from "./types";
 
@@ -125,4 +125,15 @@ export function recentActivity(market: Market, n = 24): Activity[] {
     .flatMap((m) => m.sales.map((s) => ({ ticker: m.model.ticker, label: `${m.brand.name} ${m.model.name}`, price: Math.round(s.price), date: s.date })))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, n);
+}
+
+export async function getPublicModel(ticker: string) {
+  const market = await getPublicMarket();
+  return { market, view: market.models.find((m) => m.model.ticker === ticker.toUpperCase()) ?? null };
+}
+
+export async function getPublicBrand(slug: string) {
+  const [{ index, models }, market] = await Promise.all([getBrand(slug), getPublicMarket()]);
+  const pub = new Map(market.models.map((m) => [m.model.ticker, m]));
+  return { index, models: models.map((m) => pub.get(m.model.ticker) ?? m) };
 }

@@ -4,7 +4,7 @@ import PriceChart from "@/components/PriceChart";
 import ModelTable from "@/components/ModelTable";
 import { Card, Crumbs, Pct, Stat } from "@/components/ui";
 import { BRANDS } from "@/lib/catalog";
-import { getBrand } from "@/lib/market";
+import { getPublicBrand as getBrand } from "@/lib/public";
 import { level } from "@/lib/format";
 
 export async function generateStaticParams() {

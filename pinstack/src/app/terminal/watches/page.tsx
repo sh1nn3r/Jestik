@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ModelTable from "@/components/ModelTable";
 import { Card } from "@/components/ui";
-import { getMarket } from "@/lib/market";
+import { getPublicMarket as getMarket } from "@/lib/public";
 
 export const metadata: Metadata = { title: "All Watches" };
 

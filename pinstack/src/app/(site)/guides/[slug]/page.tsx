@@ -34,7 +34,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         )}
         <div className="!mt-12 rounded-2xl bg-cc-accent p-6">
           <p className="font-display text-2xl">What is your watch worth?</p>
-          <p className="mt-1 text-sm text-cc-muted">Get an instant estimate from completed sales, adjusted for condition and set.</p>
+          <p className="mt-1 text-sm text-cc-muted">Get an instant estimate from live dealer prices, adjusted for condition and set.</p>
           <Link href="/value" className={`${btn} mt-4`}>Value my watch</Link>
         </div>
       </div>
