@@ -19,7 +19,7 @@
   --color-cc-photo: #f0efeb;
   --color-cc-ink: #0f241b;
   --font-sans: var(--font-dm, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-fraunces, Georgia), Georgia, serif;
+  --font-display: var(--font-dm, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 

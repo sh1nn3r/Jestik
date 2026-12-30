@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Contact", description: "Questions ab
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[1fr_1.2fr]">
+    <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div>
         <Kicker>Contact</Kicker>
         <h1 className="mt-2 text-4xl sm:text-5xl">Talk to a specialist</h1>

@@ -35,7 +35,7 @@ export default function Valuator({ models, initial }: { models: ValuatorModel[];
   }, [model, condition, set]);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="rounded-2xl border border-cc-border bg-white p-6 space-y-4">
         <label className="block">
           <span className="text-sm font-medium">Watch</span>

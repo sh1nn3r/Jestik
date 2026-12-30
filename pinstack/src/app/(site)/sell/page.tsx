@@ -64,7 +64,7 @@ export default function SellPage({ searchParams }: PageProps<"/sell">) {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 lg:grid-cols-[1fr_1.1fr]">
+      <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div>
           <Kicker>How it works</Kicker>
           <h2 className="mt-2 text-4xl">Four steps, no surprises</h2>

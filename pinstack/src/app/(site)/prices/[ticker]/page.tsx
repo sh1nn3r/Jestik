@@ -62,7 +62,7 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
         <span className="text-cc-fg">{model.reference.split(".")[0]}</span>
       </nav>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Gallery images={photos} alt={label} />
         <div>
           <Kicker>{brand.name} · {model.family}</Kicker>
@@ -123,7 +123,7 @@ export default async function PricePage({ params }: PageProps<"/prices/[ticker]"
       </section>
 
       {recent.length > 0 && (
-        <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_1fr]">
+        <section className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
             <h2 className="text-2xl">Recent sales</h2>
             <ul className="mt-4 divide-y divide-cc-border rounded-2xl border border-cc-border bg-white">

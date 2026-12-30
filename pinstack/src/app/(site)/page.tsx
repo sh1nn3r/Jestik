@@ -39,7 +39,7 @@ export default async function Home() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden bg-cc-ink text-white">
-        <div className="mx-auto grid max-w-[1320px] items-center gap-8 px-5 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-0">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-8 px-5 pt-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:pt-0">
           <div className="py-4 md:py-20">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/60">Prices from {totalSales} completed sales</p>
             <h1 className="mt-4 max-w-xl text-4xl leading-[1.08] sm:text-5xl">Know what any luxury watch is worth today.</h1>
@@ -73,7 +73,7 @@ export default async function Home() {
 
       {/* Trust strip */}
       <section className="mx-auto max-w-[1320px] px-5 pb-4">
-        <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="rounded-2xl border border-cc-border bg-white p-6 sm:p-8">
             <p className="text-lg font-medium">Prices you can trace back to real sales</p>
             <p className="mt-2 max-w-lg text-sm text-cc-muted">Not asking prices. Every number on {market.models.length ? "this site" : "the site"} comes from completed sales of the exact reference, weighted toward the most recent.</p>
@@ -122,7 +122,7 @@ export default async function Home() {
             </div>
             <Link href="/market" className="text-sm text-white/70 hover:text-white">Full market report ›</Link>
           </div>
-          <div className="mt-8 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <div className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl font-medium tabular-nums">{ix.quote.last.toFixed(1)}</span>
@@ -202,7 +202,7 @@ export default async function Home() {
 
       {/* FAQ */}
       <section className="border-t border-cc-border">
-        <div className="mx-auto grid max-w-[1320px] gap-8 px-5 py-14 md:grid-cols-[1fr_2fr]">
+        <div className="mx-auto grid max-w-[1320px] gap-8 px-5 py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div>
             <h2 className="text-2xl sm:text-[28px]">Questions</h2>
             <p className="mt-2 text-sm text-cc-muted">How prices, valuations and selling work.</p>
