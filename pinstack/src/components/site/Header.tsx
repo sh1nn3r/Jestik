@@ -54,6 +54,8 @@ export default function Header({ items, name, activity, asOf }: { items: SearchI
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className={active(n.href) ? "text-white" : "text-white/65 hover:text-white"}>{n.label}</Link>
           ))}
+          {/* Ask Chris is a separate app served at /app, so it needs a full page load. */}
+          <a href="/app" className="rounded-full border border-white/25 px-3 py-1 text-white hover:bg-white/10">Ask Chris</a>
         </nav>
         <Link href="/watchlist" className="relative ml-auto hidden h-9 w-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white sm:inline-flex lg:ml-0" aria-label="Watchlist">
           <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M10 17s-6.5-3.8-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.2 10 17 10 17z" strokeLinejoin="round" /></svg>
@@ -90,6 +92,7 @@ export default function Header({ items, name, activity, asOf }: { items: SearchI
             {[...NAV, { href: "/value", label: "Value my watch" }, { href: "/watchlist", label: `Watchlist${list.length ? ` (${list.length})` : ""}` }, { href: "/faq", label: "FAQ" }, { href: "/contact", label: "Contact" }].map((n) => (
               <Link key={n.href} href={n.href} className="border-b border-white/10 py-4 text-xl">{n.label}</Link>
             ))}
+            <a href="/app" className="border-b border-white/10 py-4 text-xl">Ask Chris</a>
           </nav>
         </div>
       )}
