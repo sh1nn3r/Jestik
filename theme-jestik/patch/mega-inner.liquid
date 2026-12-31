@@ -1,0 +1,126 @@
+              <div class="cc-page-width cc-mega-inner jk-mega-inner">
+                <div class="cc-mega-tabs" data-cc-mega-tabs>
+                  <div class="jk-mega-railwrap">
+                    <p class="jk-mega-label">Shop by category</p>
+                    <ul class="cc-mega-rail" role="list">
+                      {%- assign mi = 0 -%}
+                      {%- for block in section.blocks -%}
+                        {%- if block.type == 'mega_column' -%}
+                          <li><a class="cc-mega-railitem{% if mi == 0 %} is-active{% endif %}" href="{{ block.settings.url | default: '/collections/all' }}" data-i="{{ mi }}" {{ block.shopify_attributes }}>{{ block.settings.heading }} {% render 'cc-icon', name: 'chevron-right' %}</a></li>
+                          {%- assign mi = mi | plus: 1 -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </ul>
+                    <a class="jk-mega-all" href="{{ section.settings.all_url | default: '/collections/all' }}">All products {% render 'cc-icon', name: 'arrow-right' %}</a>
+                  </div>
+                  <div class="cc-mega-panels">
+                    {%- assign mi = 0 -%}
+                    {%- for block in section.blocks -%}
+                      {%- if block.type == 'mega_column' -%}
+                        {%- liquid
+                          assign cat = nil
+                          if block.settings.url contains '/collections/'
+                            assign chandle = block.settings.url | split: '/collections/' | last | split: '?' | first | split: '/' | first
+                            assign cat = collections[chandle]
+                          endif
+                          assign featured = block.settings.featured_product
+                          if featured == blank and cat
+                            for p in cat.products limit: 8
+                              if p.available and p.price > 0 and p.featured_image
+                                assign featured = p
+                                break
+                              endif
+                            endfor
+                          endif
+                        -%}
+                        <div class="cc-mega-panel{% if mi == 0 %} is-active{% endif %}" data-i="{{ mi }}">
+                          <div class="jk-mega-subs">
+                            <div class="jk-mega-headrow">
+                              <p class="jk-mega-label">{{ block.settings.heading }}</p>
+                              <a class="cc-mega-head" href="{{ block.settings.url | default: '/collections/all' }}">Shop all {{ block.settings.heading | downcase }} {% render 'cc-icon', name: 'arrow-right' %}</a>
+                            </div>
+                            {%- assign lines = block.settings.links | newline_to_br | split: '<br />' -%}
+                            <ul class="jk-mega-grid" role="list">
+                              {%- for line in lines -%}
+                                {%- assign parts = line | strip | split: '|' -%}
+                                {%- if parts.size > 1 -%}
+                                  {%- liquid
+                                    assign lurl = parts[1] | strip
+                                    assign limg = nil
+                                    if lurl contains '/collections/'
+                                      assign lh = lurl | split: '/collections/' | last | split: '?' | first | split: '/' | first
+                                      assign lc = collections[lh]
+                                      assign limg = lc.featured_image
+                                      if limg == blank
+                                        for p in lc.products limit: 4
+                                          if p.featured_image
+                                            assign limg = p.featured_image
+                                            break
+                                          endif
+                                        endfor
+                                      endif
+                                    endif
+                                  -%}
+                                  <li><a class="jk-mega-tile" href="{{ lurl }}">
+                                    <span class="jk-mega-thumb">{%- if limg -%}{{ limg | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 62, height: 62 }}{%- endif -%}</span>
+                                    <span>{{ parts[0] | strip }}</span>
+                                  </a></li>
+                                {%- endif -%}
+                              {%- endfor -%}
+                            </ul>
+                          </div>
+                          <div class="jk-mega-feature">
+                            {%- if featured -%}
+                              <p class="jk-mega-label">Featured</p>
+                              <a class="jk-mega-card" href="{{ featured.url }}">
+                                {{ featured.featured_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: featured.title }}
+                                <span class="jk-mega-card-title">{{ featured.title }}</span>
+                                <span class="jk-mega-card-price">{{ featured.price | money }}</span>
+                                <span class="jk-mega-card-link">View product {% render 'cc-icon', name: 'arrow-right' %}</span>
+                              </a>
+                            {%- elsif section.settings.promo_heading != blank -%}
+                              <a class="cc-mega-promo" href="{{ section.settings.promo_url | default: '/pages/quotation' }}">
+                                {%- if section.settings.promo_image != blank -%}{{ section.settings.promo_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+                                <span class="cc-mega-promo-text">
+                                  <span class="cc-kicker">{{ section.settings.promo_kicker }}</span>
+                                  <strong>{{ section.settings.promo_heading }}</strong>
+                                  <span>{{ section.settings.promo_text }}</span>
+                                  <span class="cc-mega-promo-cta">{{ section.settings.promo_button }} {% render 'cc-icon', name: 'arrow-right' %}</span>
+                                </span>
+                              </a>
+                            {%- endif -%}
+                          </div>
+                          {%- if cat -%}
+                            <div class="jk-mega-quick">
+                              <p class="jk-mega-label">By price</p>
+                              <ul role="list">
+                                <li><a href="{{ cat.url }}?filter.v.price.lte=100">Under $100</a></li>
+                                <li><a href="{{ cat.url }}?filter.v.price.gte=100&filter.v.price.lte=300">$100 – $300</a></li>
+                                <li><a href="{{ cat.url }}?filter.v.price.gte=300&filter.v.price.lte=600">$300 – $600</a></li>
+                                <li><a href="{{ cat.url }}?filter.v.price.gte=600">$600+</a></li>
+                              </ul>
+                              {%- if cat.all_vendors.size > 0 -%}
+                                <p class="jk-mega-label">By brand</p>
+                                <ul role="list">
+                                  {%- for vendor in cat.all_vendors limit: 6 -%}
+                                    <li><a href="{{ cat.url }}?filter.p.vendor={{ vendor | url_encode }}">{{ vendor }}</a></li>
+                                  {%- endfor -%}
+                                </ul>
+                              {%- endif -%}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                        {%- assign mi = mi | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                </div>
+              </div>
+              <div class="cc-mega-foot"><div class="cc-page-width">
+                <a href="{{ section.settings.all_url | default: '/collections/all' }}">Shop all products {% render 'cc-icon', name: 'arrow-right' %}</a>
+                <a href="/pages/workspace-calculator">Workspace fit calculator</a>
+                <a href="/pages/monitor-arm-finder">Monitor arm finder</a>
+                <a href="/pages/volume-discounts">Volume discounts</a>
+                <a href="/pages/quotation">{% render 'cc-icon', name: 'message' %} Get a quote</a>
+                <span class="jk-mega-note">{% render 'cc-icon', name: 'truck' %} Free shipping in the contiguous US</span>
+              </div></div>

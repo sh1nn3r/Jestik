@@ -1,0 +1,243 @@
+{{ 'jk-collection.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'jk-collection.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign per_page = section.settings.products_per_page
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+-%}
+
+<div class="jk-coll" data-jk-coll data-section="{{ section.id }}">
+  <header class="jk-coll__hero">
+    <nav class="jk-coll__bc" aria-label="{{ 'jestik.collection.breadcrumb' | t }}">
+      <a href="{{ routes.root_url }}">{{ 'jestik.collection.home' | t }}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ collection.title | escape }}</span>
+    </nav>
+    <h1 class="jk-coll__title">{{ collection.title | escape }}</h1>
+    {%- assign intro = section.settings.intro | default: collection.description -%}
+    {%- if intro != blank -%}
+      <div class="jk-coll__intro">{{ intro }}</div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="jk-coll__subs" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign sub = block.settings.collection
+            assign sub_img = block.settings.image | default: sub.featured_image
+            if sub_img == blank and sub
+              for p in sub.products limit: 6
+                if p.featured_image
+                  assign sub_img = p.featured_image
+                  break
+                endif
+              endfor
+            endif
+            assign sub_title = block.settings.title | default: sub.title
+          -%}
+          <li {{ block.shopify_attributes }}>
+            <a class="jk-coll__sub" href="{{ sub.url | default: '#' }}">
+              <span class="jk-coll__sub-img">
+                {%- if sub_img -%}
+                  {{- sub_img | image_url: width: 400 | image_tag: loading: 'lazy', alt: '', sizes: '(min-width: 990px) 180px, 45vw' -}}
+                {%- endif -%}
+              </span>
+              <span class="jk-coll__sub-title">{{ sub_title | escape }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </header>
+
+  {%- paginate collection.products by per_page -%}
+    <div class="jk-coll__body" id="JkCollBody-{{ section.id }}">
+      <form class="jk-coll__filters" id="JkFilters-{{ section.id }}" data-jk-filters>
+        <div class="jk-coll__drawer" id="JkDrawer-{{ section.id }}" data-jk-drawer>
+          <div class="jk-coll__fh">
+            <h2>{{ 'jestik.collection.filters' | t }}</h2>
+            {%- if collection.filters.size > 0 -%}
+              <a href="{{ collection.url }}?sort_by={{ sort_by }}" data-jk-link>{{ 'jestik.collection.clear_all' | t }}</a>
+            {%- endif -%}
+            <button type="button" class="jk-coll__close" data-jk-drawer-close aria-label="{{ 'jestik.collection.close' | t }}">✕</button>
+          </div>
+
+          {%- capture chips -%}
+            {%- for f in collection.filters -%}
+              {%- for v in f.active_values -%}
+                <a class="jk-chip" href="{{ v.url_to_remove }}" data-jk-link>
+                  {{- v.label | escape }} <span aria-hidden="true">✕</span>
+                  <span class="visually-hidden">{{ 'jestik.collection.remove' | t }}</span>
+                </a>
+              {%- endfor -%}
+              {%- if f.type == 'price_range' and f.min_value.value or f.type == 'price_range' and f.max_value.value -%}
+                <a class="jk-chip" href="{{ f.url_to_remove }}" data-jk-link>
+                  {{- f.min_value.value | default: 0 | money_without_trailing_zeros }} – {{ f.max_value.value | default: f.range_max | money_without_trailing_zeros }} <span aria-hidden="true">✕</span>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if chips != blank -%}
+            <div class="jk-coll__chips">{{ chips }}</div>
+          {%- endif -%}
+
+          <input type="hidden" name="sort_by" value="{{ sort_by }}">
+
+          {%- for f in collection.filters -%}
+            <fieldset class="jk-coll__group">
+              <legend class="jk-coll__gt">{{ f.label | escape }}</legend>
+              {%- case f.type -%}
+                {%- when 'price_range' -%}
+                  {%- assign max = f.range_max | divided_by: 100.0 | ceil -%}
+                  <div class="jk-price" data-jk-price data-max="{{ max }}">
+                    <div class="jk-price__track">
+                      <input type="range" min="0" max="{{ max }}" step="1" value="{{ f.min_value.value | divided_by: 100 | default: 0 }}" data-jk-min aria-label="{{ 'jestik.collection.min_price' | t }}">
+                      <input type="range" min="0" max="{{ max }}" step="1" value="{{ f.max_value.value | divided_by: 100 | default: max }}" data-jk-max aria-label="{{ 'jestik.collection.max_price' | t }}">
+                    </div>
+                    <div class="jk-price__inputs">
+                      <label><span>{{ cart.currency.symbol }}</span>
+                        <input type="number" inputmode="numeric" name="{{ f.min_value.param_name }}" placeholder="0" min="0" max="{{ max }}"
+                          {% if f.min_value.value %}value="{{ f.min_value.value | divided_by: 100 }}"{% endif %} data-jk-min-input>
+                      </label>
+                      <label><span>{{ cart.currency.symbol }}</span>
+                        <input type="number" inputmode="numeric" name="{{ f.max_value.param_name }}" placeholder="{{ max }}" min="0" max="{{ max }}"
+                          {% if f.max_value.value %}value="{{ f.max_value.value | divided_by: 100 }}"{% endif %} data-jk-max-input>
+                      </label>
+                    </div>
+                  </div>
+
+                {%- when 'boolean' -%}
+                  {%- for v in f.values -%}
+                    {%- render 'jk-filter-check', v: v -%}
+                  {%- endfor -%}
+
+                {%- else -%}
+                  {%- liquid
+                    assign is_pill = false
+                    if f.values.size <= 6 and f.label contains 'creen'
+                      assign is_pill = true
+                    endif
+                  -%}
+                  {%- if f.values.size > 8 -%}
+                    <label class="jk-coll__search">
+                      <span class="visually-hidden">{{ 'jestik.collection.search_in' | t: label: f.label }}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                      <input type="search" placeholder="{{ 'jestik.collection.search_in' | t: label: f.label }}" data-jk-search>
+                    </label>
+                  {%- endif -%}
+                  <div class="{% if is_pill %}jk-pills{% else %}jk-checks{% endif %}" data-jk-list>
+                    {%- for v in f.values -%}
+                      {%- if is_pill -%}
+                        <label class="jk-pill{% if v.active %} is-on{% endif %}{% if v.count == 0 and v.active == false %} is-empty{% endif %}">
+                          <input type="checkbox" name="{{ v.param_name }}" value="{{ v.value }}" {% if v.active %}checked{% endif %} {% if v.count == 0 and v.active == false %}disabled{% endif %}>
+                          {{ v.label | escape }}
+                        </label>
+                      {%- else -%}
+                        {%- render 'jk-filter-check', v: v, hide: forloop.index > 8 -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                  {%- if f.values.size > 8 and is_pill == false -%}
+                    <button type="button" class="jk-coll__more" data-jk-more>{{ 'jestik.collection.show_more' | t: count: f.values.size | minus: 8 }}</button>
+                  {%- endif -%}
+              {%- endcase -%}
+            </fieldset>
+          {%- endfor -%}
+
+          <div class="jk-coll__apply">
+            <button type="button" class="jk-btn" data-jk-drawer-close>
+              {{ 'jestik.collection.show_results' | t: count: collection.products_count }}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="jk-coll__main" id="JkResults-{{ section.id }}">
+        <div class="jk-coll__toolbar">
+          <button type="button" class="jk-coll__open" data-jk-drawer-open aria-controls="JkDrawer-{{ section.id }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            {{ 'jestik.collection.filters' | t }}
+            {%- if chips != blank -%}<span class="jk-coll__dot"></span>{%- endif -%}
+          </button>
+          <p class="jk-coll__count" role="status">
+            {{ 'jestik.collection.count' | t: count: collection.products_count }}
+          </p>
+          <label class="jk-coll__sort">
+            <span>{{ 'jestik.collection.sort' | t }}</span>
+            <select name="sort_by" form="JkFilters-{{ section.id }}" data-jk-sort>
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+              {%- endfor -%}
+            </select>
+          </label>
+        </div>
+
+        {%- if collection.products.size > 0 -%}
+          <ul class="jk-coll__grid" role="list">
+            {%- for product in collection.products -%}
+              <li>{%- render 'jk-product-card', product: product -%}</li>
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <div class="jk-coll__empty">
+            <p>{{ 'jestik.collection.no_results' | t }}</p>
+            <a class="jk-btn" href="{{ collection.url }}" data-jk-link>{{ 'jestik.collection.clear_all' | t }}</a>
+          </div>
+        {%- endif -%}
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="jk-coll__pages" aria-label="{{ 'jestik.collection.pagination' | t }}">
+            {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" data-jk-link>←</a>{%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" data-jk-link>{{ part.title }}</a>
+              {%- elsif part.title == paginate.current_page -%}
+                <span aria-current="page">{{ part.title }}</span>
+              {%- else -%}
+                <span>{{ part.title }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}<a href="{{ paginate.next.url }}" data-jk-link>→</a>{%- endif -%}
+          </nav>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endpaginate -%}
+</div>
+
+{% schema %}
+{
+  "name": "Jestik collection",
+  "class": "jk-coll-section",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro text",
+      "info": "Leave empty to use the collection description."
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 12,
+      "max": 48,
+      "step": 3,
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "subcollection",
+      "name": "Sub-category tile",
+      "limit": 10,
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Title", "info": "Leave empty to use the collection title." },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Leave empty to use the collection or first product image." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Jestik collection" }]
+}
+{% endschema %}

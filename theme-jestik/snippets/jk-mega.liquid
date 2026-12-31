@@ -1,0 +1,139 @@
+{%- doc -%}
+  Photo-led mega menu (Jestik). Driven entirely by Shopify navigation menus so the
+  merchant edits it in Online Store > Navigation, not in code.
+
+  @param {object} menu - link_list whose top-level links are categories and whose
+    child links are sub-categories (collections give the tile photos).
+  @param {object} [footer_menu] - link_list shown in the strip along the bottom.
+  @param {string} [footer_note] - short text on the right of the bottom strip.
+  @param {string} id - unique id for the panel (used by aria-controls).
+{%- enddoc -%}
+<div class="jk-mega" id="{{ id }}" data-jk-mega hidden>
+  <div class="jk-mega__cols">
+    <nav class="jk-mega__rail" aria-label="{{ 'jestik.mega.categories' | t }}">
+      <p class="jk-mega__label">{{ 'jestik.mega.shop_by_category' | t }}</p>
+      {%- for link in menu.links -%}
+        <a
+          class="jk-mega__rail-item{% if forloop.first %} is-active{% endif %}"
+          href="{{ link.url }}"
+          data-jk-rail="{{ id }}-p{{ forloop.index }}"
+          {% if forloop.first %}aria-current="true"{% endif %}
+        >
+          <span>{{ link.title | escape }}</span>
+          {%- render 'jk-icon-arrow' -%}
+        </a>
+      {%- endfor -%}
+      <a class="jk-mega__all" href="{{ routes.all_products_collection_url }}">
+        {{- 'jestik.mega.all_products' | t -}}
+        {%- render 'jk-icon-arrow' -%}
+      </a>
+    </nav>
+
+    {%- for link in menu.links -%}
+      {%- liquid
+        assign cat = nil
+        if link.type == 'collection_link'
+          assign cat = link.object
+        endif
+        assign featured = nil
+        if cat
+          for p in cat.products limit: 12
+            if p.featured_image and p.available and p.price > 0
+              assign featured = p
+              break
+            endif
+          endfor
+        endif
+      -%}
+      <div
+        class="jk-mega__panel{% if forloop.first %} is-active{% endif %}"
+        id="{{ id }}-p{{ forloop.index }}"
+        {% unless forloop.first %}hidden{% endunless %}
+      >
+        <div class="jk-mega__subs">
+          <div class="jk-mega__head">
+            <p class="jk-mega__label">{{ link.title | escape }}</p>
+            <a href="{{ link.url }}">
+              {{- 'jestik.mega.shop_all' | t: title: link.title -}}
+              {%- render 'jk-icon-arrow' -%}
+            </a>
+          </div>
+          <ul class="jk-mega__grid" role="list">
+            {%- for child in link.links -%}
+              {%- liquid
+                assign tile_img = nil
+                if child.type == 'collection_link'
+                  assign tile_img = child.object.featured_image
+                  if tile_img == blank
+                    for p in child.object.products limit: 6
+                      if p.featured_image
+                        assign tile_img = p.featured_image
+                        break
+                      endif
+                    endfor
+                  endif
+                endif
+              -%}
+              <li>
+                <a class="jk-mega__tile" href="{{ child.url }}">
+                  <span class="jk-mega__thumb">
+                    {%- if tile_img -%}
+                      {{- tile_img | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 80, height: 80 -}}
+                    {%- endif -%}
+                  </span>
+                  <span>{{ child.title | escape }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+
+        <div class="jk-mega__feature">
+          {%- if featured -%}
+            <p class="jk-mega__label">{{ 'jestik.mega.featured' | t }}</p>
+            <a class="jk-mega__card" href="{{ featured.url }}">
+              {{- featured.featured_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: featured.featured_image.alt | default: featured.title -}}
+              <span class="jk-mega__card-title">{{ featured.title | escape }}</span>
+              <span class="jk-mega__card-price">{{ featured.price | money }}</span>
+              <span class="jk-mega__card-link">
+                {{- 'jestik.mega.view_product' | t -}}
+                {%- render 'jk-icon-arrow' -%}
+              </span>
+            </a>
+          {%- endif -%}
+        </div>
+
+        <div class="jk-mega__quick">
+          {%- if cat -%}
+            <p class="jk-mega__label">{{ 'jestik.mega.by_price' | t }}</p>
+            <ul role="list">
+              <li><a href="{{ cat.url }}?filter.v.price.lte=100">{{ 'jestik.mega.under' | t: amount: '$100' }}</a></li>
+              <li><a href="{{ cat.url }}?filter.v.price.gte=100&filter.v.price.lte=300">$100 – $300</a></li>
+              <li><a href="{{ cat.url }}?filter.v.price.gte=300&filter.v.price.lte=600">$300 – $600</a></li>
+              <li><a href="{{ cat.url }}?filter.v.price.gte=600">$600+</a></li>
+            </ul>
+            {%- if cat.all_vendors.size > 0 -%}
+              <p class="jk-mega__label">{{ 'jestik.mega.by_brand' | t }}</p>
+              <ul role="list">
+                {%- for vendor in cat.all_vendors limit: 6 -%}
+                  <li><a href="{{ cat.url }}?filter.p.vendor={{ vendor | url_encode }}">{{ vendor | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- if footer_menu.links.size > 0 or footer_note != blank -%}
+    <div class="jk-mega__foot">
+      {%- for l in footer_menu.links -%}
+        <a href="{{ l.url }}">{{ l.title | escape }}</a>
+      {%- endfor -%}
+      {%- if footer_note != blank -%}
+        <span class="jk-mega__note">{{ footer_note | escape }}</span>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>

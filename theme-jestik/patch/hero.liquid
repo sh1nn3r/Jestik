@@ -1,0 +1,89 @@
+  {%- liquid
+    assign brand_block = nil
+    for b in section.blocks
+      if b.type == 'brand' and b.settings.collection.handle == collection.handle
+        assign brand_block = b
+        break
+      endif
+    endfor
+    assign sub_count = 0
+    for b in section.blocks
+      if b.type == 'subcategory' and b.settings.parent.handle == collection.handle and b.settings.collection != blank
+        assign sub_count = sub_count | plus: 1
+      endif
+    endfor
+  -%}
+  <section class="cc-coll-hero jk-coll-hero{% if brand_block %} jk-coll-hero--brand{% endif %}">
+    <div class="cc-page-width">
+      <nav class="jk-bc" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span aria-hidden="true">/</span>
+        {%- if brand_block -%}<a href="/pages/brands">Brands</a><span aria-hidden="true">/</span>{%- endif -%}
+        <span aria-current="page">{% if is_all %}{{ section.settings.all_heading }}{% else %}{{ collection.title }}{% endif %}</span>
+      </nav>
+      {%- if brand_block and brand_block.settings.logo != blank -%}
+        <div class="jk-brand-logo">{{ brand_block.settings.logo | image_url: width: 480 | image_tag: alt: brand_block.settings.label, loading: 'eager' }}</div>
+      {%- endif -%}
+      <h1{% if brand_block and brand_block.settings.logo != blank %} class="jk-brand-h1"{% endif %}>{% if is_all %}{{ section.settings.all_heading }}{% else %}{{ collection.title }}{% endif %}</h1>
+      <p class="jk-coll-count">{{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}{% if brand_block %} · Authorized dealer · Free shipping in the contiguous US{% endif %}</p>
+      <div class="cc-coll-hero-desc jk-coll-desc" data-cc-more-wrap>
+        {%- if brand_block and brand_block.settings.about != blank -%}
+          {{ brand_block.settings.about }}
+        {%- elsif is_all or collection.description == blank -%}
+          <p>{{ section.settings.all_text }}</p>
+        {%- else -%}
+          <p class="cc-coll-hero-clamp">{{ collection.description | strip_html | truncatewords: 45 }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if sub_count > 0 -%}
+        <ul class="jk-subs" role="list">
+          {%- for b in section.blocks -%}
+            {%- if b.type == 'subcategory' and b.settings.parent.handle == collection.handle and b.settings.collection != blank -%}
+              {%- liquid
+                assign sc = b.settings.collection
+                assign simg = b.settings.image | default: sc.featured_image
+                if simg == blank
+                  for p in sc.products limit: 6
+                    if p.featured_image
+                      assign simg = p.featured_image
+                      break
+                    endif
+                  endfor
+                endif
+              -%}
+              <li {{ b.shopify_attributes }}><a class="jk-sub" href="{{ sc.url }}">
+                <span class="jk-sub-img">{%- if simg -%}{{ simg | image_url: width: 400 | image_tag: loading: 'lazy', alt: '', sizes: '(min-width: 990px) 170px, 40vw' }}{%- endif -%}</span>
+                <span class="jk-sub-title">{{ b.settings.label | default: sc.title }}</span>
+              </a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- elsif brand_block -%}
+        {%- assign f_type_h = collection.filters | where: 'param_name', 'filter.p.product_type' | first -%}
+        {%- if f_type_h.values.size > 1 -%}
+          <p class="jk-subs-label">Shop {{ brand_block.settings.label | default: collection.title }} by category</p>
+          <ul class="jk-subs" role="list">
+            {%- assign tvals = f_type_h.values | sort: 'count' | reverse -%}
+            {%- for v in tvals limit: 8 -%}
+              {%- if v.count == 0 -%}{%- continue -%}{%- endif -%}
+              {%- liquid
+                assign timg = nil
+                for p in collection.products limit: 50
+                  if p.type == v.value and p.featured_image
+                    assign timg = p.featured_image
+                    break
+                  endif
+                endfor
+              -%}
+              <li><a class="jk-sub" href="{{ v.url_to_add }}" rel="nofollow">
+                <span class="jk-sub-img">{%- if timg -%}{{ timg | image_url: width: 400 | image_tag: loading: 'lazy', alt: '', sizes: '(min-width: 990px) 170px, 40vw' }}{%- endif -%}</span>
+                <span class="jk-sub-title">{{ v.label }}</span>
+                <span class="jk-sub-count">{{ v.count }} products</span>
+              </a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </section>
